@@ -5,7 +5,7 @@ import bodyParser from 'body-parser';
 import cors from 'cors';
 import db from './config/dbConfig.js';
 import fileUpload from 'express-fileupload';
-import authenticateRouter from './router/authenticationRouter.js';
+import userRouter from './router/authenticationRouter.js';
 const app = express();
 app.use(fileUpload());
 app.use(bodyParser.json());
@@ -14,7 +14,12 @@ db.once('open', () => {
     console.log('Connected to MongoDB');
 });
 app.use(cors());
-app.use("/api",authenticateRouter)
+app.use("/api", userRouter);
+app.use((err,res) => {
+  console.error(err.stack);
+  res.status(500).send('Something went wrong!');
+});
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);
