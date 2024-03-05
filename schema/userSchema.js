@@ -1,24 +1,22 @@
-import mongoose from 'mongoose';
-const { Schema, model } = mongoose; 
+import mongoose from "mongoose";
+const { Schema, model } = mongoose;
 const userSchema = new Schema({
   name: {
     type: String,
-    required: true,
     trim: true,
   },
-  image:{
-    type:String,
-    required:true,
+  image: {
+    type: String,
+    trim: true,
   },
   email: {
     type: String,
-    required: true,
     unique: true,
     trim: true,
     lowercase: true,
     validate(value) {
       if (!validator.isEmail(value)) {
-        throw new Error('Invalid email format');
+        throw new Error("Invalid email format");
       }
     },
   },
@@ -28,14 +26,14 @@ const userSchema = new Schema({
     unique: true,
     trim: true,
     validate(value) {
-      if (!value.match(/^\d{10}$/)) { 
-        throw new Error('Invalid mobile number format');
+      if (!value.match(/^\d{10}$/)) {
+        throw new Error("Invalid mobile number format");
       }
     },
   },
   deviceId: {
     type: String,
-    trim: true, 
+    trim: true,
   },
   deviceToken: {
     type: String,
@@ -51,7 +49,7 @@ const userSchema = new Schema({
   },
   gender: {
     type: String,
-    enum: ['male', 'female', 'other'], 
+    enum: ["male", "female", "other"],
   },
   DOB: {
     type: Date,
@@ -69,9 +67,9 @@ const userSchema = new Schema({
     default: Date.now,
   },
 });
-userSchema.pre('save', function (next) {
+userSchema.pre("save", function (next) {
   this.updatedAt = Date.now();
-  next(); 
+  next();
 });
-const User = model('User', userSchema);
+const User = model("User", userSchema);
 export default User;
