@@ -69,6 +69,11 @@ export const verifyOtp = async (req, res) => {
         );
         handleSuccess(res, token, message, statusCode?.OK);
       }
+      else
+      {
+        const nmessage = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP
+        handleFail(res,message,statusCode?.BAD_REQUEST)
+      }
       }
       else {
         const message = userConstantMessages?.OTP_VERIFY_FAIL;
