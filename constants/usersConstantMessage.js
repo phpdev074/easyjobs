@@ -43,8 +43,8 @@ const userConstantMessages = {
     ZERO:0,
     NO_JOURNEY_DETAILS_FOR_THIS_USER :"No journey created by this user",
     OTP_VERIFY_SUCCESSFULLY:"Otp Verify Successffully.",
-    OTP_VERIFY_FAIL:"Otp Verify Fail."
-
+    OTP_VERIFY_FAIL:"Otp Verify Fail.",
+    MOBILE_NUMBER_ALREADY_EXIST:"MObile number already exist"
   };
   
   export default userConstantMessages;

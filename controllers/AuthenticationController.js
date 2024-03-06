@@ -20,19 +20,29 @@ export const loginUser = async (req, res) => {
         });
     }
     const otp = generateOTP();
-    const createUser = await User.create({
-      mobileNumber,
-      deviceToken,
-      deviceId,
-      otp,
-    });
-    if (createUser) {
-      const message = userConstantMessages?.OTP_SENT;
-      handleSuccess(res, createUser, message, statusCode.OK);
-    } else {
-      const message = userConstantMessages?.OTP_SENT_FAIL;
-      handleFail(res, message, statusCode.BAD_REQUEST);
+    const findexistingUser = await User.findOne({mobileNumber})
+    if(findexistingUser)
+    {
+      const message = userConstantMessages?.MOBILE_NUMBER_ALREADY_EXIST
+      handleFail(res,message,statusCode?.BAD_REQUEST)
     }
+    else
+    {
+      const createUser = await User.create({
+        mobileNumber,
+        deviceToken,
+        deviceId,
+        otp,
+      });
+      if (createUser) {
+        const message = userConstantMessages?.OTP_SENT;
+        handleSuccess(res, createUser, message, statusCode.OK);
+      } else {
+        const message = userConstantMessages?.OTP_SENT_FAIL;
+        handleFail(res, message, statusCode.BAD_REQUEST);
+      }
+    }
+   
   } catch (error) {
     const message = error.message;
     handleError(res, message, statusCode.INTERNAL_SERVER_ERROR);
@@ -44,7 +54,6 @@ export const verifyOtp = async (req, res) => {
     const userId = req.query.id;
     const {otp} = req.body
     const userObjectId =new mongoose.Types.ObjectId(userId);
-    console.log("===========>>>>",userObjectId)
     const findUserId = await User.findOne({ _id: userObjectId });
     console.log(findUserId)
     if (findUserId) {
