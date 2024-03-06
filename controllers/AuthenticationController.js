@@ -71,7 +71,7 @@ export const verifyOtp = async (req, res) => {
       }
       else
       {
-        const nmessage = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP
+        const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP
         handleFail(res,message,statusCode?.BAD_REQUEST)
       }
       }
