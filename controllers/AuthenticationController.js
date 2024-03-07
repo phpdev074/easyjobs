@@ -4,6 +4,7 @@ import User from "../schema/userSchema.js";
 import { generateOTP } from "../utils/generateOtp.js";
 import userConstantMessages from "../constants/usersConstantMessage.js";
 import statusCode from "../constants/statusCode.js";
+import upload from "../utils/fileUploads.js";
 import {
   handleSuccess,
   handleFail,
@@ -13,21 +14,16 @@ export const loginUser = async (req, res) => {
   try {
     const { mobileNumber, deviceId, deviceToken } = req.body;
     if (!mobileNumber || !deviceId || !deviceToken) {
-      return res
-        .status(statusCode.BAD_REQUEST)
-        .json({
-          message: "Mobile number, device ID, and device token are required.",
-        });
+      return res.status(statusCode.BAD_REQUEST).json({
+        message: "Mobile number, device ID, and device token are required.",
+      });
     }
     const otp = generateOTP();
-    const findexistingUser = await User.findOne({mobileNumber})
-    if(findexistingUser)
-    {
-      const message = userConstantMessages?.MOBILE_NUMBER_ALREADY_EXIST
-      handleFail(res,message,statusCode?.BAD_REQUEST)
-    }
-    else
-    {
+    const findexistingUser = await User.findOne({ mobileNumber });
+    if (findexistingUser) {
+      const message = userConstantMessages?.MOBILE_NUMBER_ALREADY_EXIST;
+      handleFail(res, message, statusCode?.BAD_REQUEST);
+    } else {
       const createUser = await User.create({
         mobileNumber,
         deviceToken,
@@ -42,7 +38,6 @@ export const loginUser = async (req, res) => {
         handleFail(res, message, statusCode.BAD_REQUEST);
       }
     }
-   
   } catch (error) {
     const message = error.message;
     handleError(res, message, statusCode.INTERNAL_SERVER_ERROR);
@@ -52,10 +47,10 @@ export const loginUser = async (req, res) => {
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
-    const {otp} = req.body
-    const userObjectId =new mongoose.Types.ObjectId(userId);
+    const { otp } = req.body;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
     const findUserId = await User.findOne({ _id: userObjectId });
-    console.log(findUserId)
+    console.log(findUserId);
     if (findUserId) {
       if (findUserId?.otp === otp) {
         const message = userConstantMessages?.OTP_VERIFY_SUCCESSFULLY;
@@ -67,17 +62,14 @@ export const verifyOtp = async (req, res) => {
           process.env.SECRET_KEY,
           { expiresIn: "24h" }
         );
-        handleSuccess(res, token, message, statusCode?.OK);
-      }
-      else
-      {
-        const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP
-        handleFail(res,message,statusCode?.BAD_REQUEST)
-      }
-      }
-      else {
-        const message = userConstantMessages?.OTP_VERIFY_FAIL;
+        handleSuccess(res, {token:token}, message, statusCode?.OK);
+      } else {
+        const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP;
         handleFail(res, message, statusCode?.BAD_REQUEST);
+      }
+    } else {
+      const message = userConstantMessages?.OTP_VERIFY_FAIL;
+      handleFail(res, message, statusCode?.BAD_REQUEST);
     }
   } catch (error) {
     const message = error.message;
@@ -86,10 +78,31 @@ export const verifyOtp = async (req, res) => {
 };
 export const signUp = async (req, res) => {
   try {
-    const userId = req.query.id;
-    const userObjectId = mongoose.Types.ObjectId(userId);
-    const { name, email, gender, DOB, address } = req.body;
-    const images = req.filesreq.files.images;
-    const findUser = await User.findOneAndUpdate();
-  } catch (error) {}
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const { name, email, gender, DOB, address, image } = req.body;
+    const findUser = await User.findOneAndUpdate(
+      { _id: userObjectId },
+      { name, email, DOB, gender, address, image }
+    );
+    if (findUser) {
+      const token = jwt.sign(
+        {
+          userId: findUser._id,
+          userMobileNumber: findUser?.mobileNumber,
+        },
+        process.env.SECRET_KEY,
+        { expiresIn: "24h" }
+      );
+      const message = userConstantMessages?.USER_REGISTERED;
+      handleSuccess(res, {findUser,token}, message, statusCode?.OK);
+    } else {
+      const message = userConstantMessages?.USER_REGISTERED_FAIL;
+      handleFail(res, message, statusCode?.BAD_REQUEST);
+    }
+  } catch (error) {
+    const message = error.message;
+    handleError(res, message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
 };
+

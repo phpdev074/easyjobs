@@ -3,6 +3,7 @@ const userConstantMessages = {
     USER_NOT_FOUND: "User not found.",
     INVALID_CREDENTIALS: "Invalid credentials. Please try again.",
     USER_REGISTERED: "User registered successfully.",
+    USER_REGISTERED_FAIL: "User registered fail.",
     LOGIN_SUCCESS: "Login successful.",
     LOGIN_FAILED: "Login failed. Invalid credentials.",
     ACCESS_DENIED: "Access denied. You do not have permission.",
