@@ -78,12 +78,12 @@ export const verifyOtp = async (req, res) => {
 };
 export const signUp = async (req, res) => {
   try {
-    const userId = req.user;
+    const userId = req.params.id;
     const userObjectId = new mongoose.Types.ObjectId(userId);
-    const { name, email, gender, DOB, address, image } = req.body;
+    const { name, email, gender, DOB, address, image,alterNateNumber } = req.body;
     const findUser = await User.findOneAndUpdate(
       { _id: userObjectId },
-      { name, email, DOB, gender, address, image }
+      { name, email, DOB, gender, address, image,alterNateNumber }
     );
     if (findUser) {
       const token = jwt.sign(

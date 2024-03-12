@@ -18,6 +18,6 @@ const userRouter = Router();
 userRouter.post("/", loginUser);
 userRouter.post("/verify-otp", verifyOtp);
 userRouter.post('/upload',  upload.single('image'), uploadImage);
-userRouter.post("/signUp",signUp)
+userRouter.post("/signUp/:id",signUp)
 
 export default userRouter;
