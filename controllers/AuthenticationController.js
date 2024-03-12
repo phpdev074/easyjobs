@@ -106,3 +106,11 @@ export const signUp = async (req, res) => {
   }
 };
 
+export const uploadImage = async (req, res) => {
+  const { filename, path } = req.file;
+  return res.status(201).json({
+    status: statusCode?.OK,
+    message: "image upload successfully",
+    filename: filename,
+  });
+};
