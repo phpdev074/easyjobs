@@ -11,6 +11,11 @@ db.once('open', () => {
     console.log('Connected to MongoDB');
 });
 app.use("/images",express.static("uploads"))
+app.get('/images/:fileName', (req, res) => {
+  const fileName = req.params.fileName;
+  const imageUrl = `/images/${fileName}`;
+  res.redirect(imageUrl);
+});
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(bodyParser.urlencoded({ extended: true }));
