@@ -47,6 +47,7 @@ export const loginUser = async (req, res) => {
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
+    console.log(userId)
     const { otp } = req.body;
     const userObjectId = new mongoose.Types.ObjectId(userId);
     const findUserId = await User.findOne({ _id: userObjectId });

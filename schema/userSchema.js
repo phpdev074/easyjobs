@@ -21,7 +21,6 @@ const userSchema = new Schema({
   },
   alterNateNumber:{
     type: String,
-    required: true,
     trim: true,
     validate(value) {
       if (!value.match(/^\d{10}$/)) {
