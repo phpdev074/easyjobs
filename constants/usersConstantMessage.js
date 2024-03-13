@@ -46,7 +46,8 @@ const userConstantMessages = {
     OTP_VERIFY_SUCCESSFULLY:"Otp Verify Successffully.",
     OTP_VERIFY_FAIL:"Otp Verify Fail.",
     YOU_HAVE_ENTER_WRONG_OTP:"You have enter wrong OTP",
-    MOBILE_NUMBER_ALREADY_EXIST:"This Mobile number already exist"
+    MOBILE_NUMBER_ALREADY_EXIST:"This Mobile number already exist",
+    USER_NOT_FOUND:"User Not found",
   };
   
   export default userConstantMessages;

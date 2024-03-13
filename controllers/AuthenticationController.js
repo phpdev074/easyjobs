@@ -86,6 +86,7 @@ export const signUp = async (req, res) => {
       { _id: userObjectId },
       { name, email, DOB, gender, address, image,alterNateNumber }
     );
+    console.log("=========>>>>>findUser",findUser)
     if (findUser) {
       const token = jwt.sign(
         {
@@ -98,7 +99,7 @@ export const signUp = async (req, res) => {
       const message = userConstantMessages?.USER_REGISTERED;
       handleSuccess(res, {findUser,token}, message, statusCode?.OK);
     } else {
-      const message = userConstantMessages?.USER_REGISTERED_FAIL;
+      const message = userConstantMessages?.USER_NOT_FOUND;
       handleFail(res, message, statusCode?.BAD_REQUEST);
     }
   } catch (error) {
