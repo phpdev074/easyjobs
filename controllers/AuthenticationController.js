@@ -21,8 +21,7 @@ export const loginUser = async (req, res) => {
     const otp = generateOTP();
     const findexistingUser = await User.findOne({ mobileNumber });
     if (findexistingUser) {
-      const message = userConstantMessages?.MOBILE_NUMBER_ALREADY_EXIST;
-      handleFail(res, message, statusCode?.BAD_REQUEST);
+      handleSuccess(res,findexistingUser,userConstantMessages?.YOUR_DETAILS_IS_HERE,statusCode?.OK)
     } else {
       const createUser = await User.create({
         mobileNumber,
@@ -81,10 +80,10 @@ export const signUp = async (req, res) => {
   try {
     const userId = req.params.id;
     const userObjectId = new mongoose.Types.ObjectId(userId);
-    const { name, email, gender, DOB, address, image,alterNateNumber } = req.body;
+    const { name, email, gender, DOB, address, image,alterNateNumber,jobSeeker } = req.body;
     const findUser = await User.findOneAndUpdate(
       { _id: userObjectId },
-      { name, email, DOB, gender, address, image,alterNateNumber }
+      { name, email, DOB, gender, address, image,alterNateNumber,jobSeeker }
     );
     console.log("=========>>>>>findUser",findUser)
     if (findUser) {

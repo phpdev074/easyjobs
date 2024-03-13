@@ -48,6 +48,7 @@ const userConstantMessages = {
     YOU_HAVE_ENTER_WRONG_OTP:"You have enter wrong OTP",
     MOBILE_NUMBER_ALREADY_EXIST:"This Mobile number already exist",
     USER_NOT_FOUND:"User Not found",
+    YOUR_DETAILS_IS_HERE:"Your details is here"
   };
   
   export default userConstantMessages;
