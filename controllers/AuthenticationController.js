@@ -21,7 +21,10 @@ export const loginUser = async (req, res) => {
     const otp = generateOTP();
     const findexistingUser = await User.findOne({ mobileNumber });
     if (findexistingUser) {
-      handleSuccess(res,findexistingUser,userConstantMessages?.YOUR_DETAILS_IS_HERE,statusCode?.OK)
+      console.log("====>>>before otp",findexistingUser)
+      const updateOtpForExistingUser = await User.findByIdAndUpdate({_id:findexistingUser?._id},{otp})
+      const updateOtpForExitingUser =await User.findOne({_id:findexistingUser?._id})
+      handleSuccess(res,updateOtpForExitingUser,userConstantMessages?.YOUR_DETAILS_IS_HERE,statusCode?.OK)
     } else {
       const createUser = await User.create({
         mobileNumber,
