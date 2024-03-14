@@ -83,15 +83,15 @@ export const verifyOtp = async (req, res) => {
           process.env.SECRET_KEY,
           { expiresIn: "24h" }
         );
-        if(!findUserId?.name||!findUserId?.image||!findUserId?.email)
-        {
-          findUserId.name = ""
-          findUserId.image = ""
-          findUserId.email = ""
-          findUserId.address = ""
-          findUserId.alterNateNumber = ""
-          findUserId.gender = ""
-        }
+
+        
+          findUserId.name = "" ||findUserId.name
+          findUserId.image = "" ||findUserId.image
+          findUserId.email = "" ||findUserId.email
+          findUserId.address = "" || findUserId.address
+          findUserId.alterNateNumber = "" ||findUserId.alterNateNumber
+          findUserId.gender = "" ||findUserId.gender
+
         handleSuccess(res, { findUserId,token: token }, message, statusCode?.OK);
       } else {
         const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP;
