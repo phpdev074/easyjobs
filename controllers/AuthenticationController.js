@@ -73,7 +73,7 @@ export const verifyOtp = async (req, res) => {
     const findUserId = await User.findOne({ _id: userObjectId });
     console.log(findUserId);
     if (findUserId) {
-      if (findUserId?.otp === otp) {
+      if (findUserId.otp === otp) {
         const message = userConstantMessages?.OTP_VERIFY_SUCCESSFULLY;
         const token = jwt.sign(
           {
@@ -84,15 +84,17 @@ export const verifyOtp = async (req, res) => {
           { expiresIn: "24h" }
         );
 
-        
-          findUserId.name = "" ||findUserId.name
-          findUserId.image = "" ||findUserId.image
-          findUserId.email = "" ||findUserId.email
-          findUserId.address = "" || findUserId.address
-          findUserId.alterNateNumber = "" ||findUserId.alterNateNumber
-          findUserId.gender = "" ||findUserId.gender
+        // Ensure to handle undefined or null values properly
+       
+        findUserId.name= findUserId.name || "",
+        findUserId.image= findUserId.image || "",
+        findUserId.email= findUserId.email || "",
+        findUserId.address= findUserId.address || "",
+        findUserId.alterNateNumber= findUserId.alterNateNumber || "",
+        findUserId.gender= findUserId.gender || "",
+   
 
-        handleSuccess(res, { findUserId,token: token }, message, statusCode?.OK);
+        handleSuccess(res, { findUserId, token }, message, statusCode?.OK);
       } else {
         const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP;
         handleFail(res, message, statusCode?.BAD_REQUEST);
@@ -106,6 +108,7 @@ export const verifyOtp = async (req, res) => {
     handleError(res, message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+
 export const signUp = async (req, res) => {
   try {
     const userId = req.params.id;
