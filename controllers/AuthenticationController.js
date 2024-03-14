@@ -120,22 +120,26 @@ export const signUp = async (req, res) => {
       alterNateNumber,
       jobSeeker,
     } = req.body;
+
     const findUser = await User.findOneAndUpdate(
       { _id: userObjectId },
       { name, email, DOB, gender, address, image, alterNateNumber, jobSeeker }
     );
-    console.log("=========>>>>>findUser", findUser);
-    if (findUser) {
+    const user = await User.findOne({_id:userObjectId})
+    if (user) {
       const token = jwt.sign(
         {
-          userId: findUser._id,
-          userMobileNumber: findUser?.mobileNumber,
+          userId: user._id,
+          userMobileNumber: user.mobileNumber,
         },
         process.env.SECRET_KEY,
         { expiresIn: "24h" }
       );
+
+      const response = {user,token}
+
       const message = userConstantMessages?.USER_REGISTERED;
-      handleSuccess(res, { findUser, token }, message, statusCode?.OK);
+      handleSuccess(res, response, message, statusCode?.OK);
     } else {
       const message = userConstantMessages?.USER_NOT_FOUND;
       handleFail(res, message, statusCode?.BAD_REQUEST);
