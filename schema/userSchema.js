@@ -28,9 +28,9 @@ const userSchema = new Schema({
       }
     },
   },
-  jobSeeker:{
-    type:Boolean,
-    default:null
+  userType:{
+    type:String,
+    enum: ["jobSeeker", "jobProvider"],
   },
   mobileNumber: {
     type: String,

@@ -84,17 +84,25 @@ export const verifyOtp = async (req, res) => {
           { expiresIn: "24h" }
         );
 
-        // Ensure to handle undefined or null values properly
-       
-        findUserId.name= findUserId.name || "",
-        findUserId.image= findUserId.image || "",
-        findUserId.email= findUserId.email || "",
-        findUserId.address= findUserId.address || "",
-        findUserId.alterNateNumber= findUserId.alterNateNumber || "",
-        findUserId.gender= findUserId.gender || "",
+        if(!findUserId.userType)
+        {
+            findUserId.name= findUserId.name || ""
+            findUserId.image= findUserId.image || ""
+            findUserId.email= findUserId.email || ""
+            findUserId.address= findUserId.address || ""
+            findUserId.alterNateNumber= findUserId.alterNateNumber || ""
+            findUserId.gender= findUserId.gender || ""
+            findUserId.userType = findUserId.userType || ""
+            handleSuccess(res, findUserId, message, statusCode?.OK);
+        }
+        else
+        {
+          handleSuccess(res, {findUserId,token}, message, statusCode?.OK);
+        }
+        
    
 
-        handleSuccess(res, { findUserId, token }, message, statusCode?.OK);
+ 
       } else {
         const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP;
         handleFail(res, message, statusCode?.BAD_REQUEST);
@@ -121,12 +129,12 @@ export const signUp = async (req, res) => {
       address,
       image,
       alterNateNumber,
-      jobSeeker,
+      userType,
     } = req.body;
 
     const findUser = await User.findOneAndUpdate(
       { _id: userObjectId },
-      { name, email, DOB, gender, address, image, alterNateNumber, jobSeeker }
+      { name, email, DOB, gender, address, image, alterNateNumber, userType }
     );
     const user = await User.findOne({_id:userObjectId})
     if (user) {
