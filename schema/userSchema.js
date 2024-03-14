@@ -30,7 +30,7 @@ const userSchema = new Schema({
   },
   jobSeeker:{
     type:Boolean,
-    default:false
+    default:null
   },
   mobileNumber: {
     type: String,
