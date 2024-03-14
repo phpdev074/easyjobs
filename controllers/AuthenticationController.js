@@ -21,10 +21,24 @@ export const loginUser = async (req, res) => {
     const otp = generateOTP();
     const findexistingUser = await User.findOne({ mobileNumber });
     if (findexistingUser) {
-      console.log("====>>>before otp",findexistingUser)
-      const updateOtpForExistingUser = await User.findByIdAndUpdate({_id:findexistingUser?._id},{otp})
-      const updateOtpForExitingUser =await User.findOne({_id:findexistingUser?._id})
-      handleSuccess(res,updateOtpForExitingUser,userConstantMessages?.YOUR_DETAILS_IS_HERE,statusCode?.OK)
+      console.log("====>>>before otp", findexistingUser);
+      const updateOtpForExistingUser = await User.findByIdAndUpdate(
+        { _id: findexistingUser?._id },
+        { otp }
+      );
+      const updateOtpForExitingUser = await User.findOne({
+        _id: findexistingUser?._id,
+      });
+      const response = {
+        otp: updateOtpForExitingUser?.otp,
+        _id: updateOtpForExitingUser?._id,
+      };
+      handleSuccess(
+        res,
+        response,
+        userConstantMessages?.OTP_SENT,
+        statusCode?.OK
+      );
     } else {
       const createUser = await User.create({
         mobileNumber,
@@ -33,11 +47,15 @@ export const loginUser = async (req, res) => {
         otp,
       });
       if (createUser) {
+        const response = {
+          otp: createUser?.otp,
+          _id: createUser?._id,
+        };
         const message = userConstantMessages?.OTP_SENT;
-        handleSuccess(res, createUser, message, statusCode.OK);
+        handleSuccess(res, response, message, statusCode.OK);
       } else {
         const message = userConstantMessages?.OTP_SENT_FAIL;
-        handleFail(res, message, statusCode.BAD_REQUEST);
+        handleFail(res,  statusCode.BAD_REQUEST);
       }
     }
   } catch (error) {
@@ -49,7 +67,7 @@ export const loginUser = async (req, res) => {
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
-    console.log(userId)
+    console.log(userId);
     const { otp } = req.body;
     const userObjectId = new mongoose.Types.ObjectId(userId);
     const findUserId = await User.findOne({ _id: userObjectId });
@@ -65,7 +83,16 @@ export const verifyOtp = async (req, res) => {
           process.env.SECRET_KEY,
           { expiresIn: "24h" }
         );
-        handleSuccess(res, {token:token}, message, statusCode?.OK);
+        if(!findUserId?.name||!findUserId?.image||!findUserId?.email)
+        {
+          findUserId.name = ""
+          findUserId.image = ""
+          findUserId.email = ""
+          findUserId.address = ""
+          findUserId.alterNateNumber = ""
+          findUserId.gender = ""
+        }
+        handleSuccess(res, { findUserId,token: token }, message, statusCode?.OK);
       } else {
         const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP;
         handleFail(res, message, statusCode?.BAD_REQUEST);
@@ -83,12 +110,21 @@ export const signUp = async (req, res) => {
   try {
     const userId = req.params.id;
     const userObjectId = new mongoose.Types.ObjectId(userId);
-    const { name, email, gender, DOB, address, image,alterNateNumber,jobSeeker } = req.body;
+    const {
+      name,
+      email,
+      gender,
+      DOB,
+      address,
+      image,
+      alterNateNumber,
+      jobSeeker,
+    } = req.body;
     const findUser = await User.findOneAndUpdate(
       { _id: userObjectId },
-      { name, email, DOB, gender, address, image,alterNateNumber,jobSeeker }
+      { name, email, DOB, gender, address, image, alterNateNumber, jobSeeker }
     );
-    console.log("=========>>>>>findUser",findUser)
+    console.log("=========>>>>>findUser", findUser);
     if (findUser) {
       const token = jwt.sign(
         {
@@ -99,7 +135,7 @@ export const signUp = async (req, res) => {
         { expiresIn: "24h" }
       );
       const message = userConstantMessages?.USER_REGISTERED;
-      handleSuccess(res, {findUser,token}, message, statusCode?.OK);
+      handleSuccess(res, { findUser, token }, message, statusCode?.OK);
     } else {
       const message = userConstantMessages?.USER_NOT_FOUND;
       handleFail(res, message, statusCode?.BAD_REQUEST);
