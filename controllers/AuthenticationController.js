@@ -4,7 +4,6 @@ import User from "../schema/userSchema.js";
 import { generateOTP } from "../utils/generateOtp.js";
 import userConstantMessages from "../constants/usersConstantMessage.js";
 import statusCode from "../constants/statusCode.js";
-import upload from "../utils/fileUploads.js";
 import {
   handleSuccess,
   handleFail,
@@ -63,7 +62,6 @@ export const loginUser = async (req, res) => {
     handleError(res, message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
@@ -116,7 +114,6 @@ export const verifyOtp = async (req, res) => {
     handleError(res, message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const signUp = async (req, res) => {
   try {
     const userId = req.params.id;
@@ -160,7 +157,6 @@ export const signUp = async (req, res) => {
     handleError(res, message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const uploadImage = async (req, res) => {
   const { filename, path } = req.file;
   return res.status(201).json({

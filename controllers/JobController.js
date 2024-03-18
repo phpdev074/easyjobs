@@ -5,7 +5,6 @@ import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
 import User from "../schema/userSchema.js";
-import companyProfileSchema from "../schema/companyProfileSchema.js";
 export const createJobProFile = async(req,res) => {
     try {
         const userId = req.user;
@@ -33,24 +32,24 @@ export const createJobProFile = async(req,res) => {
 
 export const createCompanyProfile = async (req, res) => {
     try {
-        const userId = req.user;
+        const userId = req.params.id;
         const userOId = new mongoose.Types.ObjectId(userId);
-        const { companyLogo, companyName, email, phone, address, information } = req.body;
-        const requiredFields = ['companyLogo', 'companyName', 'email', 'phone', 'address', 'information'];
+        const { companyLogo, companyName, companyEmail, companyAddress, companyInformation,userType } = req.body;
+        const requiredFields = ['companyLogo', 'companyName', 'companyEmail','companyAddress', 'companyInformation','userType'];
         for (const field of requiredFields) {
             if (!req.body[field]) {
                 return handleFail(res, `${field} is required.`, statusCode.BAD_REQUEST);
             }
         }
-        const createCompany = await companyProfileSchema.create({
+        const createCompany = await User.findOneAndUpdate({_id:userOId},{
             userId:userOId,
             companyLogo,
             companyName,
-            email,
-            phone,
-            address,
-            information,
-            userId: userOId 
+            companyEmail,
+            companyAddress,
+            companyInformation,
+            userId: userOId, 
+            userType
         });
         if (createCompany) {
             const messages = "Company profile created successfully."; 

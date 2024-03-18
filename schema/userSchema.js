@@ -19,7 +19,7 @@ const userSchema = new Schema({
       }
     },
   },
-  alterNateNumber:{
+  alterNateNumber: {
     type: String,
     trim: true,
     validate(value) {
@@ -28,8 +28,8 @@ const userSchema = new Schema({
       }
     },
   },
-  userType:{
-    type:String,
+  userType: {
+    type: String,
     enum: ["jobSeeker", "jobProvider"],
   },
   mobileNumber: {
@@ -69,6 +69,26 @@ const userSchema = new Schema({
   address: {
     type: String,
     trim: true,
+  },
+  companyLogo: {
+    type: String,
+  },
+  companyName: {
+    type: String,
+  },
+  companyPhoneNumber: {
+    type: String,
+    unique:true
+  },
+  companyEmail: {
+    type: String,
+    unique:true
+  },
+  companyAddress: {
+    type: String,
+  },
+  companyInformation: {
+    type: String,
   },
   createdAt: {
     type: Date,
