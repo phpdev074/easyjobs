@@ -8,6 +8,11 @@ const jobProfileSchema = new Schema({
     ref: 'User',
     required: true
   },
+  companyId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Compnay',
+    required: true
+  },
   jobName: {
     type: String,
     required: true

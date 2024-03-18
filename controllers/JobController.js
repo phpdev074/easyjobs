@@ -5,6 +5,7 @@ import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
 import User from "../schema/userSchema.js";
+import companyProfileSchema from "../schema/companyProfileSchema.js";
 export const createJobProFile = async(req,res) => {
     try {
         const userId = req.user;
@@ -29,19 +30,47 @@ export const createJobProFile = async(req,res) => {
         return handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
     }
 }
+
+export const createCompanyProfile = async (req, res) => {
+    try {
+        const userId = req.user;
+        const userOId = new mongoose.Types.ObjectId(userId);
+        const { companyLogo, companyName, email, phone, address, information } = req.body;
+        const requiredFields = ['companyLogo', 'companyName', 'email', 'phone', 'address', 'information'];
+        for (const field of requiredFields) {
+            if (!req.body[field]) {
+                return handleFail(res, `${field} is required.`, statusCode.BAD_REQUEST);
+            }
+        }
+        const createCompany = await companyProfileSchema.create({
+            userId:userOId,
+            companyLogo,
+            companyName,
+            email,
+            phone,
+            address,
+            information,
+            userId: userOId 
+        });
+        if (createCompany) {
+            const messages = "Company profile created successfully."; 
+            return handleSuccess(res, createCompany, messages, statusCode.OK);
+        } else {
+            return handleFail(res, "Failed to create company profile.",statusCode?.BAD_REQUEST);
+        }
+    } catch (error) {
+        return handleFail(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+    }
+}
 export const createJobProfileFromAdmin = async(req,res)=>{
     try {
             const userId = req.user
+            const companyId = req.query.company_id
+            const companyOId = new mongoose.Types.ObjectId(companyId)
             const userOId = new mongoose.Types.ObjectId(userId);
             const {jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image} = req.body
             const skillsArray = Array.isArray(req.body.skills) ? req.body.skills : [req.body.skills];
-            // const requiredFields = ['jobName','jobType','education','address','startingSalary','maximumSalary','totalNumberOfStaff','minimumExperience','maximumExperience','genderOfStaffShouldBe','candidateSpeakingSkillShouldBe','isWorkFromHome',,'jobDescriptions','image','skills']
-            // for (const field of requiredFields) {
-            //     if (!req.body[field]) {
-            //         return handleFail(res, `${field} is required.`, statusCode?.BAD_REQUEST);
-            //     }
-            // }
-            const createJobProfile = await JobProfile.create({userId:userOId,jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
+            const createJobProfile = await JobProfile.create({companyId:companyOId,userId:userOId,jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
             if(createJobProfile)
             {   
                 handleSuccess(res,createJobProfile,jobConstant?.JOB_PROFILE_CREATED_SUCCESSFULLY,statusCode?.OK)
