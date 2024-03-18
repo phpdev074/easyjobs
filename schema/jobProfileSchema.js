@@ -22,9 +22,6 @@ const jobProfileSchema = new Schema({
   address: {
     type: String
   },
-  availablity:{
-    type:String
-  },
   startingSalary: {
     type: Number
   },

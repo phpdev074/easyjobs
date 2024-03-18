@@ -12,7 +12,7 @@ const jobSchema = new mongoose.Schema({
   },
   availability: {
     type: String,
-    enum: ['FullDay', 'PartTime'],
+    enum: ['Full-time', 'Part-Time','Contract','Freelance','Internship','Temporary','Remote','On-site','Project-based','Volunteer'],
     required: true
   },
   education:{

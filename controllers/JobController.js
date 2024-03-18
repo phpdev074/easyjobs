@@ -65,9 +65,9 @@ export const createJobProfileFromAdmin = async(req,res)=>{
     try {
             const userId = req.user
             const userOId = new mongoose.Types.ObjectId(userId);
-            const {jobName,jobType,education,address,startingSalary,availablity,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image} = req.body
+            const {jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image} = req.body
             const skillsArray = Array.isArray(req.body.skills) ? req.body.skills : [req.body.skills];
-            const createJobProfile = await JobProfile.create({userId:userOId,jobName,availablity,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
+            const createJobProfile = await JobProfile.create({userId:userOId,jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
             if(createJobProfile)
             {   
                 handleSuccess(res,createJobProfile,jobConstant?.JOB_PROFILE_CREATED_SUCCESSFULLY,statusCode?.OK)
