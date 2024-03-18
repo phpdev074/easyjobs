@@ -8,18 +8,12 @@ const jobProfileSchema = new Schema({
     ref: 'User',
     required: true
   },
-  companyId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Compnay',
-    required: true
-  },
   jobName: {
     type: String,
     required: true
   },
   jobType: {
-    type: String,
-    enum: ['Full-time', 'Part-time', 'Contract', 'Freelance'],
+    type: String, 
     required: true
   },
   education: {
@@ -27,6 +21,9 @@ const jobProfileSchema = new Schema({
   },
   address: {
     type: String
+  },
+  availablity:{
+    type:String
   },
   startingSalary: {
     type: Number

@@ -64,12 +64,10 @@ export const createCompanyProfile = async (req, res) => {
 export const createJobProfileFromAdmin = async(req,res)=>{
     try {
             const userId = req.user
-            const companyId = req.query.company_id
-            const companyOId = new mongoose.Types.ObjectId(companyId)
             const userOId = new mongoose.Types.ObjectId(userId);
-            const {jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image} = req.body
+            const {jobName,jobType,education,address,startingSalary,availability,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image} = req.body
             const skillsArray = Array.isArray(req.body.skills) ? req.body.skills : [req.body.skills];
-            const createJobProfile = await JobProfile.create({companyId:companyOId,userId:userOId,jobName,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
+            const createJobProfile = await JobProfile.create({userId:userOId,jobName,availability,jobType,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
             if(createJobProfile)
             {   
                 handleSuccess(res,createJobProfile,jobConstant?.JOB_PROFILE_CREATED_SUCCESSFULLY,statusCode?.OK)
