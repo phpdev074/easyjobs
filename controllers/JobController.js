@@ -29,7 +29,6 @@ export const createJobProFile = async(req,res) => {
         return handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
     }
 }
-
 export const createCompanyProfile = async (req, res) => {
     try {
         const userId = req.params.id;
@@ -79,5 +78,28 @@ export const createJobProfileFromAdmin = async(req,res)=>{
         } catch (error) {
             handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
         
+    }
+}
+export const getJobProfile = async (req, res) => {
+    try {
+        const userId = req.user;
+        const page = parseInt(req.query.page) || 1; 
+        const limit = parseInt(req.query.limit) || 10; 
+        const skip = (page - 1) * limit;
+        const listOfJobsProfiles = await jobSchema.find()
+            .sort({ _id: -1 })
+            .skip(skip)
+            .limit(limit);
+        const countListOfJobsProfiles = await jobSchema.countDocuments();
+        const totalPages = Math.ceil(countListOfJobsProfiles / limit);
+        res.status(200).json({
+            status: 'success',
+            data: listOfJobsProfiles,
+            currentPage: page,
+            totalPages: totalPages,
+            totalItems: countListOfJobsProfiles
+        });
+    } catch (error) {
+        res.status(500).json({ status: 'error', message: error.message });
     }
 }
