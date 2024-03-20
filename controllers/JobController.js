@@ -80,17 +80,17 @@ export const createJobProfileFromAdmin = async(req,res)=>{
         
     }
 }
-export const getJobProfile = async (req, res) => {
+export const getJobListProfile = async (req, res) => {
     try {
         const userId = req.user;
         const page = parseInt(req.query.page) || 1; 
         const limit = parseInt(req.query.limit) || 10; 
         const skip = (page - 1) * limit;
-        const listOfJobsProfiles = await jobSchema.find()
+        const listOfJobsProfiles = await JobProfile.find().populate("userId")
             .sort({ _id: -1 })
             .skip(skip)
             .limit(limit);
-        const countListOfJobsProfiles = await jobSchema.countDocuments();
+        const countListOfJobsProfiles = await listOfJobsProfiles.length;
         const totalPages = Math.ceil(countListOfJobsProfiles / limit);
         res.status(200).json({
             status: 'success',
