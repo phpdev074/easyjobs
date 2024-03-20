@@ -50,7 +50,7 @@ const jobProfileSchema = new Schema({
     type: Boolean,
     default: true
   },
-  availability: {
+  availablity: {
     type: String,
     enum: [
       'Full-time',
