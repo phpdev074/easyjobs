@@ -50,6 +50,22 @@ const jobProfileSchema = new Schema({
     type: Boolean,
     default: true
   },
+  availability: {
+    type: String,
+    enum: [
+      'Full-time',
+      'Part-time',
+      'Contract',
+      'Freelance',
+      'Internship',
+      'Temporary',
+      'Remote',
+      'On-site',
+      'Project-based',
+      'Volunteer',
+    ],
+    required: true
+  },
   skills: {
     type: [String]
   },
