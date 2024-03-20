@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 import { handleSuccess,handleFail, handleError } from "../responseHandler/response.js";
 import { jobConstant } from "../constants/jobConstant.js";
 import JobProfile from "../schema/jobProfileSchema.js";
@@ -50,9 +51,17 @@ export const createCompanyProfile = async (req, res) => {
             userId: userOId, 
             userType
         });
+        const token = jwt.sign(
+            {
+              userId: createCompany._id,
+              userMobileNumber: createCompany?.mobileNumber,
+            },
+            process.env.SECRET_KEY,
+            { expiresIn: "24h" }
+          );
         if (createCompany) {
             const messages = "Company profile created successfully."; 
-            return handleSuccess(res, createCompany, messages, statusCode.OK);
+            return handleSuccess(res, {createCompany,token}, messages, statusCode.OK);
         } else {
             return handleFail(res, "Failed to create company profile.",statusCode?.BAD_REQUEST);
         }

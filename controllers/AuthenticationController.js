@@ -20,7 +20,6 @@ export const loginUser = async (req, res) => {
     const otp = generateOTP();
     const findexistingUser = await User.findOne({ mobileNumber });
     if (findexistingUser) {
-      console.log("====>>>before otp", findexistingUser);
       const updateOtpForExistingUser = await User.findByIdAndUpdate(
         { _id: findexistingUser?._id },
         { otp }
