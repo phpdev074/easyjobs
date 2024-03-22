@@ -39,7 +39,6 @@ const jobProfileSchema = new Schema({
   },
   genderOfStaffShouldBe: {
     type: String,
-    enum: ['Male', 'Female', 'Others'],
     required: true
   },
   candidateSpeakingSkillShouldBe: {

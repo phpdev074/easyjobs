@@ -9,7 +9,6 @@ import User from "../schema/userSchema.js";
 export const createJobProFile = async(req,res) => {
     try {
         const userId = req.user;
-        console.log(userId)
         const userOId = new mongoose.Types.ObjectId(userId);
         const { jobType, experience, education, skills, currentSalary, information, expectedSalary, availability } = req.body;
         const skillsArray = Array.isArray(req.body.skills) ? req.body.skills : [req.body.skills];
