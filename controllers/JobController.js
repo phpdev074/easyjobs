@@ -40,7 +40,8 @@ export const createCompanyProfile = async (req, res) => {
                 return handleFail(res, `${field} is required.`, statusCode.BAD_REQUEST);
             }
         }
-        const createCompany = await User.findOneAndUpdate({_id:userOId},{
+        let createCompany;
+         createCompany = await User.findOneAndUpdate({_id:userOId},{
             userId:userOId,
             companyLogo,
             companyName,
@@ -50,6 +51,7 @@ export const createCompanyProfile = async (req, res) => {
             userId: userOId, 
             userType
         });
+        createCompany = await User.findOne({_id:userOId})
         const token = jwt.sign(
             {
               userId: createCompany._id,
