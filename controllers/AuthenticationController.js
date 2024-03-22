@@ -4,6 +4,8 @@ import User from "../schema/userSchema.js";
 import { generateOTP } from "../utils/generateOtp.js";
 import userConstantMessages from "../constants/usersConstantMessage.js";
 import statusCode from "../constants/statusCode.js";
+import jobSchema from "../schema/jobSchema.js";
+
 import {
   handleSuccess,
   handleFail,
@@ -90,7 +92,8 @@ export const verifyOtp = async (req, res) => {
             findUserId.alterNateNumber= findUserId.alterNateNumber || ""
             findUserId.gender= findUserId.gender || ""
             findUserId.userType = findUserId.userType || ""
-            handleSuccess(res, findUserId, message, statusCode?.OK);
+            const userJobData = await jobSchema.findOne({_id:findUserId?._id})
+            handleSuccess(res, {findUserId,userJobData}, message, statusCode?.OK);
         }
         else
         {
