@@ -70,7 +70,6 @@ export const verifyOtp = async (req, res) => {
     const { otp } = req.body;
     const userObjectId = new mongoose.Types.ObjectId(userId);
     const findUserId = await User.findOne({ _id: userObjectId });
-    console.log(findUserId);
     if (findUserId) {
       if (findUserId.otp === otp) {
         const message = userConstantMessages?.OTP_VERIFY_SUCCESSFULLY;
@@ -92,7 +91,6 @@ export const verifyOtp = async (req, res) => {
             findUserId.alterNateNumber= findUserId.alterNateNumber || ""
             findUserId.gender= findUserId.gender || ""
             findUserId.userType = findUserId.userType || ""
-            const userJobData = await jobSchema.findOne({_id:findUserId?._id})
             handleSuccess(res, {findUserId,userJobData}, message, statusCode?.OK);
         }
         else

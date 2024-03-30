@@ -76,12 +76,8 @@ const userSchema = new Schema({
   companyName: {
     type: String,
   },
-  companyPhoneNumber: {
-    type: String,
-  },
   companyEmail: {
     type: String,
-    unique:true
   },
   companyAddress: {
     type: String,
