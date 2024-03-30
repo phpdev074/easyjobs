@@ -91,7 +91,7 @@ export const verifyOtp = async (req, res) => {
             findUserId.alterNateNumber= findUserId.alterNateNumber || ""
             findUserId.gender= findUserId.gender || ""
             findUserId.userType = findUserId.userType || ""
-            handleSuccess(res, {findUserId,userJobData}, message, statusCode?.OK);
+            handleSuccess(res, findUserId, message, statusCode?.OK);
         }
         else
         {
