@@ -173,9 +173,17 @@ export const getUserProfile = async (req,res)=>{
         const userId = req.user
         const userObjectId = new mongoose.Types.ObjectId(userId)
         const getLoginUserProfile = await User.findOne({_id:userObjectId}).select('-otp')
+        const userjobProfile = await jobSchema.findOne({userId:userObjectId})
         if(getLoginUserProfile)
         {
-          handleSuccess(res,getLoginUserProfile,'User Profile Fetched SuccessFully',statusCode?.OK)
+          if(userjobProfile)
+          {
+            handleSuccess(res,{getLoginUserProfile,userjobProfile},'User Profile Fetched SuccessFully',statusCode?.OK)
+          }
+          else
+          {
+            handleSuccess(res,getLoginUserProfile,'User Profile Fetched SuccessFully',statusCode?.OK)
+          }
         }
         else
         {
