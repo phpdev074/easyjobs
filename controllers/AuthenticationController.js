@@ -5,7 +5,6 @@ import { generateOTP } from "../utils/generateOtp.js";
 import userConstantMessages from "../constants/usersConstantMessage.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
-
 import {
   handleSuccess,
   handleFail,
@@ -55,7 +54,7 @@ export const loginUser = async (req, res) => {
         handleSuccess(res, response, message, statusCode.OK);
       } else {
         const message = userConstantMessages?.OTP_SENT_FAIL;
-        handleFail(res,  statusCode.BAD_REQUEST);
+        handleFail(res, statusCode.BAD_REQUEST);
       }
     }
   } catch (error) {
@@ -66,7 +65,6 @@ export const loginUser = async (req, res) => {
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
-    console.log(userId);
     const { otp } = req.body;
     const userObjectId = new mongoose.Types.ObjectId(userId);
     const findUserId = await User.findOne({ _id: userObjectId });
@@ -82,25 +80,30 @@ export const verifyOtp = async (req, res) => {
           { expiresIn: "24h" }
         );
 
-        if(!findUserId.userType)
-        {
-            findUserId.name= findUserId.name || ""
-            findUserId.image= findUserId.image || ""
-            findUserId.email= findUserId.email || ""
-            findUserId.address= findUserId.address || ""
-            findUserId.alterNateNumber= findUserId.alterNateNumber || ""
-            findUserId.gender= findUserId.gender || ""
-            findUserId.userType = findUserId.userType || ""
-            handleSuccess(res, findUserId, message, statusCode?.OK);
+        if (!findUserId.userType) {
+          findUserId.name = findUserId.name || "";
+          findUserId.image = findUserId.image || "";
+          findUserId.email = findUserId.email || "";
+          findUserId.address = findUserId.address || "";
+          findUserId.alterNateNumber = findUserId.alterNateNumber || "";
+          findUserId.gender = findUserId.gender || "";
+          findUserId.userType = findUserId.userType || "";
+          handleSuccess(res, findUserId, message, statusCode?.OK);
+        } else {  
+          const findUserJobProfile = await jobSchema.findOne({
+            userId: userObjectId,
+          });
+          if (findUserJobProfile) {
+            handleSuccess(
+              res,
+              { findUserId, findUserJobProfile, token },
+              message,
+              statusCode?.OK
+            );
+          } else {
+            handleSuccess(res, { findUserId, token }, message, statusCode?.OK);
+          }
         }
-        else
-        {
-          handleSuccess(res, {findUserId,token}, message, statusCode?.OK);
-        }
-        
-   
-
- 
       } else {
         const message = userConstantMessages?.YOU_HAVE_ENTER_WRONG_OTP;
         handleFail(res, message, statusCode?.BAD_REQUEST);
@@ -133,7 +136,7 @@ export const signUp = async (req, res) => {
       { _id: userObjectId },
       { name, email, DOB, gender, address, image, alterNateNumber, userType }
     );
-    const user = await User.findOne({_id:userObjectId})
+    const user = await User.findOne({ _id: userObjectId });
     if (user) {
       const token = jwt.sign(
         {
@@ -144,7 +147,7 @@ export const signUp = async (req, res) => {
         { expiresIn: "24h" }
       );
 
-      const response = {user,token}
+      const response = { user, token };
 
       const message = userConstantMessages?.USER_REGISTERED;
       handleSuccess(res, response, message, statusCode?.OK);
