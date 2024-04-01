@@ -168,3 +168,20 @@ export const uploadImage = async (req, res) => {
     filename: filename,
   });
 };
+export const getUserProfile = async (req,res)=>{
+  try {
+        const userId = req.user
+        const userObjectId = new mongoose.Types.ObjectId(userId)
+        const getLoginUserProfile = await User.findOne({_id:userObjectId}).select('-otp')
+        if(getLoginUserProfile)
+        {
+          handleSuccess(res,getLoginUserProfile,'User Profile Fetched SuccessFully',statusCode?.OK)
+        }
+        else
+        {
+          handleError(res,'User Profile fetched failed',statusCode?.BAD_REQUEST)
+        }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
