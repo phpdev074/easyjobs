@@ -273,9 +273,10 @@ export const editJobProviderAndSeeker = async (req, res) => {
           mobileNumber: updateData.mobileNumber,
         }
       );
+      const userUpdatedData = await User.findOne({_id: userObjectId})
       handleSuccess(
         res,
-        updateUserData,
+        userUpdatedData,
         "User Data update successfully",
         statusCode?.OK
       );
@@ -294,7 +295,7 @@ export const editJobProviderAndSeeker = async (req, res) => {
       updateData.companyEmail = companyEmail;
       updateData.companyAddress = companyAddress;
       updateData.companyInformation = companyInformation;
-      updateData.mobileNumber = mobileNumber;
+      updateData.mobileNumber = mobileNumber; 
     }
     const updateCompnayProfile = await User.findOneAndUpdate(
       { _id: userObjectId },
@@ -307,7 +308,8 @@ export const editJobProviderAndSeeker = async (req, res) => {
         mobileNumber:updateData.mobileNumber
       }
     );
-   handleSuccess(res,updateCompnayProfile,'User Provider Updated successfully',statusCode?.OK)
+    const userUpdatedCOompanyProfileData = await User.findOne({_id: userObjectId})
+   handleSuccess(res,userUpdatedCOompanyProfileData,'User Provider Updated successfully',statusCode?.OK)
   } catch (error) {
     console.error("Error:", error);
     handleError(
