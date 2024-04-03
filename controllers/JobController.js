@@ -113,3 +113,20 @@ export const getJobListProfile = async (req, res) => {
         res.status(500).json({ status: 'error', message: error.message });
     }
 }
+export const getListOfJobsOfJobProvider = async(req,res)=>{
+    try {
+            const userId = req.user
+            const userObjectId = new mongoose.Types.ObjectId(userId)
+            const getLoginJobProfiles = await JobProfile.find({userId:userObjectId}).sort({_id:-1})
+            if(getLoginJobProfiles)
+            {
+                handleSuccess(res,getLoginJobProfiles,"Your Job Listing Fetched Successfully",statusCode?.OK)
+            }
+            else
+            {
+                handleError(res,"YOur JOb Listing fetched Fail",statusCode?.BAD_REQUEST)
+            }
+        } catch (error) {
+        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    }
+}
