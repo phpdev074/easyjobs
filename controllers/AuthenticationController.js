@@ -5,6 +5,7 @@ import { generateOTP } from "../utils/generateOtp.js";
 import userConstantMessages from "../constants/usersConstantMessage.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
+import JobProfile from "../schema/jobProfileSchema.js";
 import {
   handleSuccess,
   handleFail,
@@ -191,5 +192,23 @@ export const getUserProfile = async (req,res)=>{
         }
   } catch (error) {
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
+export const getjobProviderprofile = async(req,res)=>{
+  try {
+        const userId = req.user
+        const userObjectId = new mongoose.Types.ObjectId(userId)
+        const getProviderProfile = await User.findOne({_id:userObjectId}).select("-otp")
+        const getCreatedJobProfile = await JobProfile.find({userId:userObjectId})
+        if(getProviderProfile)
+        {
+            handleSuccess(res,{getProviderProfile,getCreatedJobProfile},'Users and Jobs profile details fetched successfully',statusCode?.OK)
+        }
+        else
+        {
+            handleError(res,'Users Jobs Profile Details Failed',statusCode?.BAD_REQUEST)
+        }
+      } catch (error) {
+        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
