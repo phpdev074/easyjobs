@@ -308,8 +308,8 @@ export const editJobProviderAndSeeker = async (req, res) => {
         mobileNumber:updateData.mobileNumber
       }
     );
-    const userUpdatedCOompanyProfileData = await User.findOne({_id: userObjectId})
-   handleSuccess(res,userUpdatedCOompanyProfileData,'User Provider Updated successfully',statusCode?.OK)
+    const userUpdatedCompanyProfileData = await User.findOne({_id: userObjectId})
+   handleSuccess(res,userUpdatedCompanyProfileData,'User Provider Updated successfully',statusCode?.OK)
   } catch (error) {
     console.error("Error:", error);
     handleError(
