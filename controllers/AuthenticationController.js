@@ -90,7 +90,7 @@ export const verifyOtp = async (req, res) => {
           findUserId.gender = findUserId.gender || "";
           findUserId.userType = findUserId.userType || "";
           handleSuccess(res, findUserId, message, statusCode?.OK);
-        } else {  
+        } else {
           const findUserJobProfile = await jobSchema.findOne({
             userId: userObjectId,
           });
@@ -169,46 +169,151 @@ export const uploadImage = async (req, res) => {
     filename: filename,
   });
 };
-export const getUserProfile = async (req,res)=>{
+export const getUserProfile = async (req, res) => {
   try {
-        const userId = req.user
-        const userObjectId = new mongoose.Types.ObjectId(userId)
-        const getLoginUserProfile = await User.findOne({_id:userObjectId}).select('-otp')
-        const userjobProfile = await jobSchema.findOne({userId:userObjectId})
-        if(getLoginUserProfile)
-        {
-          if(userjobProfile)
-          {
-            handleSuccess(res,{getLoginUserProfile,userjobProfile},'User Profile Fetched SuccessFully',statusCode?.OK)
-          }
-          else
-          {
-            handleSuccess(res,getLoginUserProfile,'User Profile Fetched SuccessFully',statusCode?.OK)
-          }
-        }
-        else
-        {
-          handleError(res,'User Profile fetched failed',statusCode?.BAD_REQUEST)
-        }
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const getLoginUserProfile = await User.findOne({
+      _id: userObjectId,
+    }).select("-otp");
+    const userjobProfile = await jobSchema.findOne({ userId: userObjectId });
+    if (getLoginUserProfile) {
+      if (userjobProfile) {
+        handleSuccess(
+          res,
+          { getLoginUserProfile, userjobProfile },
+          "User Profile Fetched SuccessFully",
+          statusCode?.OK
+        );
+      } else {
+        handleSuccess(
+          res,
+          getLoginUserProfile,
+          "User Profile Fetched SuccessFully",
+          statusCode?.OK
+        );
+      }
+    } else {
+      handleError(res, "User Profile fetched failed", statusCode?.BAD_REQUEST);
+    }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
-export const getjobProviderprofile = async(req,res)=>{
+};
+export const getjobProviderprofile = async (req, res) => {
   try {
-        const userId = req.user
-        const userObjectId = new mongoose.Types.ObjectId(userId)
-        const getCompanyProviderProfile = await User.findOne({_id:userObjectId}).select("-otp")
-        const getCreatedJobProfile = await JobProfile.find({userId:userObjectId})
-        if(getCompanyProviderProfile)
-        {
-            handleSuccess(res,{getCompanyProviderProfile,getCreatedJobProfile},'Users and Jobs profile details fetched successfully',statusCode?.OK)
-        }
-        else
-        {
-            handleError(res,'Users Jobs Profile Details Failed',statusCode?.BAD_REQUEST)
-        }
-      } catch (error) {
-        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const getCompanyProviderProfile = await User.findOne({
+      _id: userObjectId,
+    }).select("-otp");
+    const getCreatedJobProfile = await JobProfile.find({
+      userId: userObjectId,
+    });
+    if (getCompanyProviderProfile) {
+      handleSuccess(
+        res,
+        { getCompanyProviderProfile, getCreatedJobProfile },
+        "Users and Jobs profile details fetched successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(
+        res,
+        "Users Jobs Profile Details Failed",
+        statusCode?.BAD_REQUEST
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
+export const editJobProviderAndSeeker = async (req, res) => {
+  try {
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const userType = req.query.userType;
+    if (!["jobSeeker", "jobProvider"].includes(userType)) {
+      return handleError(res, "Invalid user type", statusCode?.BAD_REQUEST);
+    }
+    let userData = await User.findOne({ _id: userObjectId });
+    if (!userData) {
+      return handleError(res, "User not found", statusCode?.NOT_FOUND);
+    }
+    const updateData = {}; 
+    if (userType === "jobSeeker") {
+      const {
+        name,
+        email,
+        gender,
+        DOB,
+        address,
+        image,
+        alterNateNumber,
+        mobileNumber,
+      } = req.body;
+      updateData.name = name;
+      updateData.email = email;
+      updateData.gender = gender;
+      updateData.DOB = DOB;
+      updateData.address = address;
+      updateData.image = image;
+      updateData.mobileNumber = mobileNumber;
+      updateData.alterNateNumber = alterNateNumber;
+      const updateUserData = await User.findOneAndUpdate(
+        { _id: userObjectId },
+        {
+          name: updateData.name,
+          email: updateData.email,
+          gender: updateData.email,
+          DOB: updateData.DOB,
+          address: updateData.address,
+          image: updateData.image,
+          alterNateNumber: updateData.alterNateNumber,
+          mobileNumber: updateData.mobileNumber,
+        }
+      );
+      handleSuccess(
+        res,
+        updateUserData,
+        "User Data update successfully",
+        statusCode?.OK
+      );
+    } 
+    else if (userType === "jobProvider") {
+      const {
+        companyLogo,
+        companyName,
+        companyEmail,
+        companyAddress,
+        companyInformation,
+        mobileNumber,
+      } = req.body;
+      updateData.companyLogo = companyLogo;
+      updateData.companyName = companyName;
+      updateData.companyEmail = companyEmail;
+      updateData.companyAddress = companyAddress;
+      updateData.companyInformation = companyInformation;
+      updateData.mobileNumber = mobileNumber;
+    }
+    const updateCompnayProfile = await User.findOneAndUpdate(
+      { _id: userObjectId },
+      {
+        companyLogo: updateData.companyLogo,
+        companyName: updateData.companyName,
+        companyEmail:updateData.companyEmail,
+        companyAddress:updateData.companyAddress,
+        companyInformation:updateData.companyInformation,
+        mobileNumber:updateData.mobileNumber
+      }
+    );
+   handleSuccess(res,updateCompnayProfile,'User Provider Updated successfully',statusCode?.OK)
+  } catch (error) {
+    console.error("Error:", error);
+    handleError(
+      res,
+      "Internal Server Error",
+      statusCode?.INTERNAL_SERVER_ERROR
+    );
+  }
+};

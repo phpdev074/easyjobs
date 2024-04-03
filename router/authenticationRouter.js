@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
-import { loginUser, verifyOtp, signUp ,uploadImage,getUserProfile,getjobProviderprofile} from "../controllers/AuthenticationController.js";
+import { loginUser, verifyOtp, signUp ,uploadImage,getUserProfile,getjobProviderprofile,editJobProviderAndSeeker} from "../controllers/AuthenticationController.js";
 import verifyAuthToken from '../middileware/JwtVerify.js';
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -21,4 +21,5 @@ userRouter.post('/upload',  upload.single('image'), uploadImage);
 userRouter.post("/signUp/:id",signUp)
 userRouter.get("/get-user-profile",verifyAuthToken,getUserProfile)
 userRouter.get("/get-job-provider-profile",verifyAuthToken,getjobProviderprofile)
+userRouter.put("/update-user-profile",verifyAuthToken,editJobProviderAndSeeker)
 export default userRouter;
