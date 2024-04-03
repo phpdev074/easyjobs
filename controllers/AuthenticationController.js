@@ -198,11 +198,11 @@ export const getjobProviderprofile = async(req,res)=>{
   try {
         const userId = req.user
         const userObjectId = new mongoose.Types.ObjectId(userId)
-        const getProviderProfile = await User.findOne({_id:userObjectId}).select("-otp")
+        const getCompanyProviderProfile = await User.findOne({_id:userObjectId}).select("-otp")
         const getCreatedJobProfile = await JobProfile.find({userId:userObjectId})
-        if(getProviderProfile)
+        if(getCompanyProviderProfile)
         {
-            handleSuccess(res,{getProviderProfile,getCreatedJobProfile},'Users and Jobs profile details fetched successfully',statusCode?.OK)
+            handleSuccess(res,{getCompanyProviderProfile,getCreatedJobProfile},'Users and Jobs profile details fetched successfully',statusCode?.OK)
         }
         else
         {
