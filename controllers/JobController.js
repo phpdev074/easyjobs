@@ -192,3 +192,28 @@ export const editJobProfileFromAdmin = async (req, res) => {
         return handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
     }
 };
+export const deleteJobProfile = async(req,res)=>{
+    try {
+            const jobId = req.query.id
+            if(!jobId)
+            {
+                handleError(res,"job id is mandatory",statusCode?.BAD_REQUEST)
+            }
+            else
+            {
+                const jobObjectId = new mongoose.Types.ObjectId(jobId)
+                const deleteJob = await JobProfile.findOneAndDelete({_id:jobObjectId})
+                if(deleteJob)
+                {
+                    handleSuccess(res,deleteJob,'Job profile is deleted successfully',statusCode?.OK)
+                }
+                else
+                {
+                    handleError(res,"Job Profile is failed to delete",statusCode?.BAD_REQUEST)
+                }
+            }
+
+    } catch (error) {
+        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    }
+}
