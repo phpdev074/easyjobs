@@ -1,218 +1,391 @@
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
-import { handleSuccess,handleFail, handleError } from "../responseHandler/response.js";
+import {
+  handleSuccess,
+  handleFail,
+  handleError,
+} from "../responseHandler/response.js";
 import { jobConstant } from "../constants/jobConstant.js";
 import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
 import User from "../schema/userSchema.js";
-export const createJobProFile = async(req,res) => {
-    try {
-        const userId = req.user;
-        const userOId = new mongoose.Types.ObjectId(userId);
-        const { jobType, experience, education, skills, currentSalary, information, expectedSalary, availability } = req.body;
-        const skillsArray = Array.isArray(req.body.skills) ? req.body.skills : [req.body.skills];
-        const requiredFields = ['jobType', 'experience', 'education', 'skills', 'currentSalary', 'information', 'availability', 'expectedSalary'];
-        for (const field of requiredFields) {
-            if (!req.body[field]) {
-                return handleFail(res, `${field} is required.`, statusCode?.BAD_REQUEST);
-            }
-        }
-        const createJob = await jobSchema.create({ jobType, experience, education, skills:skillsArray, currentSalary, information, availability, expectedSalary, userId: userOId });
-        if (createJob) {
-            const messages = jobConstant?.JOB_PROFILE_CREATED;
-            return handleSuccess(res, createJob, messages, statusCode?.OK);
-        } else {
-            return handleFail(res, jobConstant?.JOB_PROFILE_CREATION_FAIL);
-        }
-    } catch (error) {
-        return handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+import ContactUs from "../schema/contactUsSchema.js";
+export const createJobProFile = async (req, res) => {
+  try {
+    const userId = req.user;
+    const userOId = new mongoose.Types.ObjectId(userId);
+    const {
+      jobType,
+      experience,
+      education,
+      skills,
+      currentSalary,
+      information,
+      expectedSalary,
+      availability,
+    } = req.body;
+    const skillsArray = Array.isArray(req.body.skills)
+      ? req.body.skills
+      : [req.body.skills];
+    const requiredFields = [
+      "jobType",
+      "experience",
+      "education",
+      "skills",
+      "currentSalary",
+      "information",
+      "availability",
+      "expectedSalary",
+    ];
+    for (const field of requiredFields) {
+      if (!req.body[field]) {
+        return handleFail(
+          res,
+          `${field} is required.`,
+          statusCode?.BAD_REQUEST
+        );
+      }
     }
-}
+    const createJob = await jobSchema.create({
+      jobType,
+      experience,
+      education,
+      skills: skillsArray,
+      currentSalary,
+      information,
+      availability,
+      expectedSalary,
+      userId: userOId,
+    });
+    if (createJob) {
+      const messages = jobConstant?.JOB_PROFILE_CREATED;
+      return handleSuccess(res, createJob, messages, statusCode?.OK);
+    } else {
+      return handleFail(res, jobConstant?.JOB_PROFILE_CREATION_FAIL);
+    }
+  } catch (error) {
+    return handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
 export const createCompanyProfile = async (req, res) => {
-    try {
-        const userId = req.params.id;
-        const userOId = new mongoose.Types.ObjectId(userId);
-        const { companyLogo, companyName, companyEmail, companyAddress, companyInformation,userType } = req.body;
-        const requiredFields = ['companyLogo', 'companyName', 'companyEmail','companyAddress', 'companyInformation','userType'];
-        for (const field of requiredFields) {
-            if (!req.body[field]) {
-                return handleFail(res, `${field} is required.`, statusCode.BAD_REQUEST);
-            }
-        }
-        let createCompany;
-         createCompany = await User.findOneAndUpdate({_id:userOId},{
-            userId:userOId,
-            companyLogo,
-            companyName,
-            companyEmail,
-            companyAddress,
-            companyInformation,
-            userId: userOId, 
-            userType
-        });
-        createCompany = await User.findOne({_id:userOId})
-        const token = jwt.sign(
-            {
-              userId: createCompany._id,
-              userMobileNumber: createCompany?.mobileNumber,
-            },
-            process.env.SECRET_KEY,
-            { expiresIn: "24h" }
-          );
-        if (createCompany) {
-            const messages = "Company profile created successfully."; 
-            return handleSuccess(res, {createCompany,token}, messages, statusCode.OK);
-        } else {
-            return handleFail(res, "Failed to create company profile.",statusCode?.BAD_REQUEST);
-        }
-    } catch (error) {
-        return handleFail(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+  try {
+    const userId = req.params.id;
+    const userOId = new mongoose.Types.ObjectId(userId);
+    const {
+      companyLogo,
+      companyName,
+      companyEmail,
+      companyAddress,
+      companyInformation,
+      userType,
+    } = req.body;
+    const requiredFields = [
+      "companyLogo",
+      "companyName",
+      "companyEmail",
+      "companyAddress",
+      "companyInformation",
+      "userType",
+    ];
+    for (const field of requiredFields) {
+      if (!req.body[field]) {
+        return handleFail(res, `${field} is required.`, statusCode.BAD_REQUEST);
+      }
     }
-}
-export const createJobProfileFromAdmin = async(req,res)=>{
-    try {
-            const userId = req.user
-            const userOId = new mongoose.Types.ObjectId(userId);
-            const {jobName,jobType,education,address,startingSalary,availablity,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image} = req.body
-            const skillsArray = Array.isArray(req.body.skills) ? req.body.skills : [req.body.skills];
-            const createJobProfile = await JobProfile.create({userId:userOId,jobName,jobType,availablity,education,address,startingSalary,maximumSalary,totalNumberOfStaff,minimumExperience,maximumExperience,genderOfStaffShouldBe,candidateSpeakingSkillShouldBe,isWorkFromHome,jobDescriptions,image,skills:skillsArray})
-            if(createJobProfile)
-            {   
-                handleSuccess(res,createJobProfile,jobConstant?.JOB_PROFILE_CREATED_SUCCESSFULLY,statusCode?.OK)
-            }
-            else
-            {
-                handleFail(res,jobConstant?.JOB_PROFILE_CREATED_FAIL,statusCode?.BAD_REQUEST)
-            }
-        } catch (error) {
-            handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
-        
+    let createCompany;
+    createCompany = await User.findOneAndUpdate(
+      { _id: userOId },
+      {
+        userId: userOId,
+        companyLogo,
+        companyName,
+        companyEmail,
+        companyAddress,
+        companyInformation,
+        userId: userOId,
+        userType,
+      }
+    );
+    createCompany = await User.findOne({ _id: userOId });
+    const token = jwt.sign(
+      {
+        userId: createCompany._id,
+        userMobileNumber: createCompany?.mobileNumber,
+      },
+      process.env.SECRET_KEY,
+      { expiresIn: "24h" }
+    );
+    if (createCompany) {
+      const messages = "Company profile created successfully.";
+      return handleSuccess(
+        res,
+        { createCompany, token },
+        messages,
+        statusCode.OK
+      );
+    } else {
+      return handleFail(
+        res,
+        "Failed to create company profile.",
+        statusCode?.BAD_REQUEST
+      );
     }
-}
+  } catch (error) {
+    return handleFail(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+  }
+};
+export const createJobProfileFromAdmin = async (req, res) => {
+  try {
+    const userId = req.user;
+    const userOId = new mongoose.Types.ObjectId(userId);
+    const {
+      jobName,
+      jobType,
+      education,
+      address,
+      startingSalary,
+      availablity,
+      maximumSalary,
+      totalNumberOfStaff,
+      minimumExperience,
+      maximumExperience,
+      genderOfStaffShouldBe,
+      candidateSpeakingSkillShouldBe,
+      isWorkFromHome,
+      jobDescriptions,
+      image,
+    } = req.body;
+    const skillsArray = Array.isArray(req.body.skills)
+      ? req.body.skills
+      : [req.body.skills];
+    const createJobProfile = await JobProfile.create({
+      userId: userOId,
+      jobName,
+      jobType,
+      availablity,
+      education,
+      address,
+      startingSalary,
+      maximumSalary,
+      totalNumberOfStaff,
+      minimumExperience,
+      maximumExperience,
+      genderOfStaffShouldBe,
+      candidateSpeakingSkillShouldBe,
+      isWorkFromHome,
+      jobDescriptions,
+      image,
+      skills: skillsArray,
+    });
+    if (createJobProfile) {
+      handleSuccess(
+        res,
+        createJobProfile,
+        jobConstant?.JOB_PROFILE_CREATED_SUCCESSFULLY,
+        statusCode?.OK
+      );
+    } else {
+      handleFail(
+        res,
+        jobConstant?.JOB_PROFILE_CREATED_FAIL,
+        statusCode?.BAD_REQUEST
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
 export const getJobListProfile = async (req, res) => {
-    try {
-        const userId = req.user;
-        const page = parseInt(req.query.page) || 1; 
-        const limit = parseInt(req.query.limit) || 10; 
-        const skip = (page - 1) * limit;
-        const listOfJobsProfiles = await JobProfile.find().populate("userId")
-            .sort({ _id: -1 })
-            .skip(skip)
-            .limit(limit);
-        const countListOfJobsProfiles = await listOfJobsProfiles.length;
-        const totalPages = Math.ceil(countListOfJobsProfiles / limit);
-        res.status(200).json({
-            status: 'success',
-            data: listOfJobsProfiles,
-            currentPage: page,
-            totalPages: totalPages,
-            totalItems: countListOfJobsProfiles
-        });
-    } catch (error) {
-        res.status(500).json({ status: 'error', message: error.message });
+  try {
+    const userId = req.user;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    const listOfJobsProfiles = await JobProfile.find()
+      .populate("userId")
+      .sort({ _id: -1 })
+      .skip(skip)
+      .limit(limit);
+    const countListOfJobsProfiles = await listOfJobsProfiles.length;
+    const totalPages = Math.ceil(countListOfJobsProfiles / limit);
+    res.status(200).json({
+      status: "success",
+      data: listOfJobsProfiles,
+      currentPage: page,
+      totalPages: totalPages,
+      totalItems: countListOfJobsProfiles,
+    });
+  } catch (error) {
+    res.status(500).json({ status: "error", message: error.message });
+  }
+};
+export const getListOfJobsOfJobProvider = async (req, res) => {
+  try {
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const getLoginJobProfiles = await JobProfile.find({
+      userId: userObjectId,
+    }).sort({ _id: -1 });
+    if (getLoginJobProfiles) {
+      handleSuccess(
+        res,
+        getLoginJobProfiles,
+        "Your Job Listing Fetched Successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(
+        res,
+        "YOur JOb Listing fetched Fail",
+        statusCode?.BAD_REQUEST
+      );
     }
-}
-export const getListOfJobsOfJobProvider = async(req,res)=>{
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const editJobProfileFromAdmin = async (req, res) => {
+  try {
+    const jobId = req.query.id;
+    if (!jobId) {
+      handleError(res, "Job Profile id is Mandatory", statusCode?.BAD_REQUEST);
+    } else {
+      const jobObjectId = new mongoose.Types.ObjectId(jobId);
+      console.log(jobObjectId);
+      const {
+        jobName,
+        jobType,
+        education,
+        address,
+        startingSalary,
+        availability,
+        maximumSalary,
+        totalNumberOfStaff,
+        minimumExperience,
+        maximumExperience,
+        genderOfStaffShouldBe,
+        candidateSpeakingSkillShouldBe,
+        isWorkFromHome,
+        jobDescriptions,
+        image,
+        skills,
+      } = req.body;
+      const jobProfileToUpdate = {};
+      if (jobName) jobProfileToUpdate.jobName = jobName;
+      if (jobType) jobProfileToUpdate.jobType = jobType;
+      if (education) jobProfileToUpdate.education = education;
+      if (address) jobProfileToUpdate.address = address;
+      if (startingSalary) jobProfileToUpdate.startingSalary = startingSalary;
+      if (availability) jobProfileToUpdate.availability = availability;
+      if (maximumSalary) jobProfileToUpdate.maximumSalary = maximumSalary;
+      if (totalNumberOfStaff)
+        jobProfileToUpdate.totalNumberOfStaff = totalNumberOfStaff;
+      if (minimumExperience)
+        jobProfileToUpdate.minimumExperience = minimumExperience;
+      if (maximumExperience)
+        jobProfileToUpdate.maximumExperience = maximumExperience;
+      if (genderOfStaffShouldBe)
+        jobProfileToUpdate.genderOfStaffShouldBe = genderOfStaffShouldBe;
+      if (candidateSpeakingSkillShouldBe)
+        jobProfileToUpdate.candidateSpeakingSkillShouldBe =
+          candidateSpeakingSkillShouldBe;
+      if (isWorkFromHome) jobProfileToUpdate.isWorkFromHome = isWorkFromHome;
+      if (jobDescriptions) jobProfileToUpdate.jobDescriptions = jobDescriptions;
+      if (image) jobProfileToUpdate.image = image;
+      if (skills)
+        jobProfileToUpdate.skills = Array.isArray(skills) ? skills : [skills];
+      const updatedJobProfile = await JobProfile.findOneAndUpdate(
+        { _id: jobObjectId },
+        { $set: jobProfileToUpdate },
+        { new: true }
+      );
+
+      if (updatedJobProfile) {
+        return handleSuccess(
+          res,
+          updatedJobProfile,
+          jobConstant.JOB_PROFILE_UPDATED_SUCCESSFULLY,
+          statusCode.OK
+        );
+      } else {
+        return handleFail(
+          res,
+          jobConstant.JOB_PROFILE_UPDATE_FAILED,
+          statusCode.BAD_REQUEST
+        );
+      }
+    }
+  } catch (error) {
+    return handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+  }
+};
+export const deleteJobProfile = async (req, res) => {
+  try {
+    const jobId = req.query.id;
+    if (!jobId) {
+      handleError(res, "job id is mandatory", statusCode?.BAD_REQUEST);
+    } else {
+      const jobObjectId = new mongoose.Types.ObjectId(jobId);
+      const deleteJob = await JobProfile.findOneAndDelete({ _id: jobObjectId });
+      if (deleteJob) {
+        handleSuccess(
+          res,
+          deleteJob,
+          "Job profile is deleted successfully",
+          statusCode?.OK
+        );
+      } else {
+        handleError(
+          res,
+          "Job Profile is failed to delete",
+          statusCode?.BAD_REQUEST
+        );
+      }
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const createContactUs = async (req, res) => {
+  try {
+    let userId;
+    userId = req.user;
+    let userOId = new mongoose.Types.ObjectId(userId);
+    const { title, email, description } = req.body;
+    const createContact = await ContactUs.create({
+      userId: userOId,
+      title,
+      email,
+      description,
+    });
+    if (createContact) {
+      handleSuccess(
+        res,
+        createContact,
+        "We Will Contact You Soon",
+        statusCode?.OK
+      );
+    } else {
+      handleFail(res, "Contact us creating fail", statusCode?.BAD_REQUEST);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const deleteProfile = async(req,res)=>{
     try {
             const userId = req.user
             const userObjectId = new mongoose.Types.ObjectId(userId)
-            const getLoginJobProfiles = await JobProfile.find({userId:userObjectId}).sort({_id:-1})
-            if(getLoginJobProfiles)
+            const deleteUserProfile = await User.findOneAndDelete({_id:userObjectId})
+            if(deleteUserProfile)
             {
-                handleSuccess(res,getLoginJobProfiles,"Your Job Listing Fetched Successfully",statusCode?.OK)
+                handleSuccess(res,deleteUserProfile,"User Profile Deleted Successfully",statusCode?.OK)
             }
             else
             {
-                handleError(res,"YOur JOb Listing fetched Fail",statusCode?.BAD_REQUEST)
+                handleError(res,"User Profile delete failed",statusCode?.BAD_REQUEST)
             }
-        } catch (error) {
-        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
-    }
-}
-export const editJobProfileFromAdmin = async (req, res) => {
-    try {
-        const jobId = req.query.id;
-        if(!jobId)
-        {
-            handleError(res,'Job Profile id is Mandatory',statusCode?.BAD_REQUEST)
-        }
-        else    
-        {
-            const jobObjectId = new mongoose.Types.ObjectId(jobId);
-            console.log(jobObjectId)
-            const {
-                jobName,
-                jobType,
-                education,
-                address,
-                startingSalary,
-                availability,
-                maximumSalary,
-                totalNumberOfStaff,
-                minimumExperience,
-                maximumExperience,
-                genderOfStaffShouldBe,
-                candidateSpeakingSkillShouldBe,
-                isWorkFromHome,
-                jobDescriptions,
-                image,
-                skills
-            } = req.body;
-            const jobProfileToUpdate = {};
-            if (jobName) jobProfileToUpdate.jobName = jobName;
-            if (jobType) jobProfileToUpdate.jobType = jobType;
-            if (education) jobProfileToUpdate.education = education;
-            if (address) jobProfileToUpdate.address = address;
-            if (startingSalary) jobProfileToUpdate.startingSalary = startingSalary;
-            if (availability) jobProfileToUpdate.availability = availability;
-            if (maximumSalary) jobProfileToUpdate.maximumSalary = maximumSalary;
-            if (totalNumberOfStaff) jobProfileToUpdate.totalNumberOfStaff = totalNumberOfStaff;
-            if (minimumExperience) jobProfileToUpdate.minimumExperience = minimumExperience;
-            if (maximumExperience) jobProfileToUpdate.maximumExperience = maximumExperience;
-            if (genderOfStaffShouldBe) jobProfileToUpdate.genderOfStaffShouldBe = genderOfStaffShouldBe;
-            if (candidateSpeakingSkillShouldBe) jobProfileToUpdate.candidateSpeakingSkillShouldBe = candidateSpeakingSkillShouldBe;
-            if (isWorkFromHome) jobProfileToUpdate.isWorkFromHome = isWorkFromHome;
-            if (jobDescriptions) jobProfileToUpdate.jobDescriptions = jobDescriptions;
-            if (image) jobProfileToUpdate.image = image;
-            if (skills) jobProfileToUpdate.skills = Array.isArray(skills) ? skills : [skills];
-            const updatedJobProfile = await JobProfile.findOneAndUpdate(
-                { _id: jobObjectId },
-                { $set: jobProfileToUpdate },
-                { new: true } 
-            );
-    
-            if (updatedJobProfile) {
-                return handleSuccess(res, updatedJobProfile, jobConstant.JOB_PROFILE_UPDATED_SUCCESSFULLY, statusCode.OK);
-            } else {
-                return handleFail(res, jobConstant.JOB_PROFILE_UPDATE_FAILED, statusCode.BAD_REQUEST);
-            }
-        }
-    } catch (error) {
-        return handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
-    }
-};
-export const deleteJobProfile = async(req,res)=>{
-    try {
-            const jobId = req.query.id
-            if(!jobId)
-            {
-                handleError(res,"job id is mandatory",statusCode?.BAD_REQUEST)
-            }
-            else
-            {
-                const jobObjectId = new mongoose.Types.ObjectId(jobId)
-                const deleteJob = await JobProfile.findOneAndDelete({_id:jobObjectId})
-                if(deleteJob)
-                {
-                    handleSuccess(res,deleteJob,'Job profile is deleted successfully',statusCode?.OK)
-                }
-                else
-                {
-                    handleError(res,"Job Profile is failed to delete",statusCode?.BAD_REQUEST)
-                }
-            }
-
     } catch (error) {
         handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
     }
