@@ -130,3 +130,65 @@ export const getListOfJobsOfJobProvider = async(req,res)=>{
         handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
     }
 }
+export const editJobProfileFromAdmin = async (req, res) => {
+    try {
+        const jobId = req.query.id;
+        if(!jobId)
+        {
+            handleError(res,'Job Profile id is Mandatory',statusCode?.BAD_REQUEST)
+        }
+        else    
+        {
+            const jobObjectId = new mongoose.Types.ObjectId(jobId);
+            console.log(jobObjectId)
+            const {
+                jobName,
+                jobType,
+                education,
+                address,
+                startingSalary,
+                availability,
+                maximumSalary,
+                totalNumberOfStaff,
+                minimumExperience,
+                maximumExperience,
+                genderOfStaffShouldBe,
+                candidateSpeakingSkillShouldBe,
+                isWorkFromHome,
+                jobDescriptions,
+                image,
+                skills
+            } = req.body;
+            const jobProfileToUpdate = {};
+            if (jobName) jobProfileToUpdate.jobName = jobName;
+            if (jobType) jobProfileToUpdate.jobType = jobType;
+            if (education) jobProfileToUpdate.education = education;
+            if (address) jobProfileToUpdate.address = address;
+            if (startingSalary) jobProfileToUpdate.startingSalary = startingSalary;
+            if (availability) jobProfileToUpdate.availability = availability;
+            if (maximumSalary) jobProfileToUpdate.maximumSalary = maximumSalary;
+            if (totalNumberOfStaff) jobProfileToUpdate.totalNumberOfStaff = totalNumberOfStaff;
+            if (minimumExperience) jobProfileToUpdate.minimumExperience = minimumExperience;
+            if (maximumExperience) jobProfileToUpdate.maximumExperience = maximumExperience;
+            if (genderOfStaffShouldBe) jobProfileToUpdate.genderOfStaffShouldBe = genderOfStaffShouldBe;
+            if (candidateSpeakingSkillShouldBe) jobProfileToUpdate.candidateSpeakingSkillShouldBe = candidateSpeakingSkillShouldBe;
+            if (isWorkFromHome) jobProfileToUpdate.isWorkFromHome = isWorkFromHome;
+            if (jobDescriptions) jobProfileToUpdate.jobDescriptions = jobDescriptions;
+            if (image) jobProfileToUpdate.image = image;
+            if (skills) jobProfileToUpdate.skills = Array.isArray(skills) ? skills : [skills];
+            const updatedJobProfile = await JobProfile.findOneAndUpdate(
+                { _id: jobObjectId },
+                { $set: jobProfileToUpdate },
+                { new: true } 
+            );
+    
+            if (updatedJobProfile) {
+                return handleSuccess(res, updatedJobProfile, jobConstant.JOB_PROFILE_UPDATED_SUCCESSFULLY, statusCode.OK);
+            } else {
+                return handleFail(res, jobConstant.JOB_PROFILE_UPDATE_FAILED, statusCode.BAD_REQUEST);
+            }
+        }
+    } catch (error) {
+        return handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+    }
+};

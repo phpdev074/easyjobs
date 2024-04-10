@@ -297,4 +297,3 @@ export const editJobProviderAndSeeker = async (req, res) => {
     handleError(res, "Internal Server Error", statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-
