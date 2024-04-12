@@ -384,6 +384,11 @@ export const deleteProfile = async(req,res)=>{
     try {
             const userId = req.user
             const userObjectId = new mongoose.Types.ObjectId(userId)
+            const findUserType = await User.findOne({_id:userObjectId}).select("userType")
+            if(findUserType?.userType == "jobProvider")
+            {
+                await JobProfile.deleteMany({userId:userObjectId})
+            }
             const deleteUserProfile = await User.findOneAndDelete({_id:userObjectId})
             if(deleteUserProfile)
             {
