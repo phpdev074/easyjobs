@@ -159,6 +159,8 @@ export const createJobProfileFromAdmin = async (req, res) => {
     const skillsArray = Array.isArray(req.body.skills)
       ? req.body.skills
       : [req.body.skills];
+    const suggestedSkillsArray = Array.isArray(req.body.suggestedSkills)?req.body.suggestedSkills:[req.body.suggestedSkills]
+
     const createJobProfile = await JobProfile.create({
       userId: userOId,
       jobName,
@@ -177,6 +179,7 @@ export const createJobProfileFromAdmin = async (req, res) => {
       jobDescriptions,
       image,
       skills: skillsArray,
+      suggestedSkills:suggestedSkillsArray,
     });
     if (createJobProfile) {
       handleSuccess(

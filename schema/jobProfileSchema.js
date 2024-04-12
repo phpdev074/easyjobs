@@ -69,7 +69,7 @@ const jobProfileSchema = new Schema({
     type: [String]
   },
   suggestedSkills: {
-    type: String
+    type: [String]
   },
   jobDescriptions: {
     type: String
