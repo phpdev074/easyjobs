@@ -181,6 +181,7 @@ export const createJobProfileFromAdmin = async (req, res) => {
       skills: skillsArray,
       suggestedSkills:suggestedSkillsArray,
     });
+    console.log("====????>>>here")
     if (createJobProfile) {
       handleSuccess(
         res,
