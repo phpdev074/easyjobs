@@ -11,6 +11,7 @@ import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
 import User from "../schema/userSchema.js";
 import ContactUs from "../schema/contactUsSchema.js";
+import ApplyJobs from "../schema/appliedJobSchema.js";
 export const createJobProFile = async (req, res) => {
   try {
     const userId = req.user;
@@ -159,7 +160,9 @@ export const createJobProfileFromAdmin = async (req, res) => {
     const skillsArray = Array.isArray(req.body.skills)
       ? req.body.skills
       : [req.body.skills];
-    const suggestedSkillsArray = Array.isArray(req.body.suggestedSkills)?req.body.suggestedSkills:[req.body.suggestedSkills]
+    const suggestedSkillsArray = Array.isArray(req.body.suggestedSkills)
+      ? req.body.suggestedSkills
+      : [req.body.suggestedSkills];
 
     const createJobProfile = await JobProfile.create({
       userId: userOId,
@@ -179,9 +182,9 @@ export const createJobProfileFromAdmin = async (req, res) => {
       jobDescriptions,
       image,
       skills: skillsArray,
-      suggestedSkills:suggestedSkillsArray,
+      suggestedSkills: suggestedSkillsArray,
     });
-    console.log("====????>>>here")
+    console.log("====????>>>here");
     if (createJobProfile) {
       handleSuccess(
         res,
@@ -274,7 +277,7 @@ export const editJobProfileFromAdmin = async (req, res) => {
         jobDescriptions,
         image,
         skills,
-        suggestedSkills
+        suggestedSkills,
       } = req.body;
       const jobProfileToUpdate = {};
       if (jobName) jobProfileToUpdate.jobName = jobName;
@@ -300,8 +303,10 @@ export const editJobProfileFromAdmin = async (req, res) => {
       if (image) jobProfileToUpdate.image = image;
       if (skills)
         jobProfileToUpdate.skills = Array.isArray(skills) ? skills : [skills];
-        if (suggestedSkills)
-        jobProfileToUpdate.suggestedSkills = Array.isArray(suggestedSkills) ? suggestedSkills : [suggestedSkills];
+      if (suggestedSkills)
+        jobProfileToUpdate.suggestedSkills = Array.isArray(suggestedSkills)
+          ? suggestedSkills
+          : [suggestedSkills];
       const updatedJobProfile = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
         { $set: jobProfileToUpdate },
@@ -380,25 +385,71 @@ export const createContactUs = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const deleteProfile = async(req,res)=>{
-    try {
-            const userId = req.user
-            const userObjectId = new mongoose.Types.ObjectId(userId)
-            const findUserType = await User.findOne({_id:userObjectId}).select("userType")
-            if(findUserType?.userType == "jobProvider")
-            {
-                await JobProfile.deleteMany({userId:userObjectId})
-            }
-            const deleteUserProfile = await User.findOneAndDelete({_id:userObjectId})
-            if(deleteUserProfile)
-            {
-                handleSuccess(res,deleteUserProfile,"User Profile Deleted Successfully",statusCode?.OK)
-            }
-            else
-            {
-                handleError(res,"User Profile delete failed",statusCode?.BAD_REQUEST)
-            }
-    } catch (error) {
-        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+export const deleteProfile = async (req, res) => {
+  try {
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const findUserType = await User.findOne({ _id: userObjectId }).select(
+      "userType"
+    );
+    if (findUserType?.userType == "jobProvider") {
+      await JobProfile.deleteMany({ userId: userObjectId });
     }
+    const deleteUserProfile = await User.findOneAndDelete({
+      _id: userObjectId,
+    });
+    if (deleteUserProfile) {
+      handleSuccess(
+        res,
+        deleteUserProfile,
+        "User Profile Deleted Successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "User Profile delete failed", statusCode?.BAD_REQUEST);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const applyJobs = async (req, res) => {
+  try {
+    const userId = req.user;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const jobId = req.query.jobId;
+    const jobObjectId = new mongoose.Types.ObjectId(jobId);
+    const checkExistJob = await JobProfile.findOne({ _id: jobObjectId });
+    if (!checkExistJob) {
+      handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
+    } else {
+      const appliedJobByUser = await ApplyJobs.create({userId:userObjectId,jobId:jobObjectId})
+      if(appliedJobByUser)
+      {
+        handleSuccess(res,appliedJobByUser,"You have applied for this Job Successfully",statusCode?.OK)
+      }
+      else
+      {
+        handleError(res,"Failed to apply for a job",statusCode?.BAD_REQUEST)
+      }
+    }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+};
+export const getUsersDataApplyForJobs = async(req,res)=>{
+  try {
+        const jobId = req.query.jobId
+        const jobObjectId = new mongoose.Types.ObjectId(jobId)
+        const getListOfJobs = await ApplyJobs.find({jobId:jobObjectId}).populate("userId")
+        if(getListOfJobs)
+        {
+          handleSuccess(res,getListOfJobs,"List of jobs fetched successfully",statusCode?.OK)
+        }
+        else
+        {
+          handleError(res,"List of jobs Failed to fetch",statusCode?.BAD_REQUEST)
+        }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
 }
