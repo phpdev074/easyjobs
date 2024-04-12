@@ -233,17 +233,15 @@ export const editJobProviderAndSeeker = async (req, res) => {
     const userId = req.user;
     const userObjectId = new mongoose.Types.ObjectId(userId);
     const userType = req.query.userType;
-
     if (!["jobSeeker", "jobProvider"].includes(userType)) {
       return handleError(res, "Invalid user type", statusCode.BAD_REQUEST);
     }
-
     let userData = await User.findOne({ _id: userObjectId });
-
+    let userJobDescription = await jobSchema.findOne({userId:userObjectId})
     if (!userData) {
       return handleError(res, "User not found", statusCode.NOT_FOUND);
     }
-
+    let updateUserJobDescription = {}
     const updateData = {}; 
 
     if (userType === "jobSeeker") {
@@ -256,6 +254,14 @@ export const editJobProviderAndSeeker = async (req, res) => {
         image,
         alterNateNumber,
         mobileNumber,
+        jobType,
+        availability,
+        education,
+        experience,
+        skills,
+        currentSalary,
+        information,
+        expectedSalary
       } = req.body;
 
       updateData.name = name;
@@ -266,8 +272,17 @@ export const editJobProviderAndSeeker = async (req, res) => {
       updateData.image = image;
       updateData.mobileNumber = mobileNumber;
       updateData.alterNateNumber = alterNateNumber;
-
-      await User.findOneAndUpdate({ _id: userObjectId }, updateData);
+      updateUserJobDescription.jobType = jobType;
+      updateUserJobDescription.education = education;
+      updateUserJobDescription.experience = experience;
+      updateUserJobDescription.skills = skills;
+      updateUserJobDescription.currentSalary = currentSalary;
+      updateUserJobDescription.information = information;
+      updateUserJobDescription.expectedSalary = expectedSalary;
+      updateUserJobDescription.availability = availability;
+      const userupdatedJobDescription = await jobSchema.findOneAndUpdate({userId:userObjectId},updateUserJobDescription,{new:true})
+      const updateUserData = await User.findOneAndUpdate({ _id: userObjectId }, updateData,{new:true});
+      handleSuccess(res,{updateUserData,userupdatedJobDescription},"Update User details Successfully",statusCode?.OK)
     } 
     else if (userType === "jobProvider") {
       const {
@@ -278,20 +293,17 @@ export const editJobProviderAndSeeker = async (req, res) => {
         companyInformation,
         mobileNumber,
       } = req.body;
-
       updateData.companyLogo = companyLogo;
       updateData.companyName = companyName;
       updateData.companyEmail = companyEmail;
       updateData.companyAddress = companyAddress;
       updateData.companyInformation = companyInformation;
       updateData.mobileNumber = mobileNumber; 
-
       await User.findOneAndUpdate({ _id: userObjectId }, updateData);
+      const updatedUser = await User.findOne({ _id: userObjectId });
+      handleSuccess(res, updatedUser, "User data updated successfully", statusCode.OK);
     }
 
-    const updatedUser = await User.findOne({ _id: userObjectId });
-
-    handleSuccess(res, updatedUser, "User data updated successfully", statusCode.OK);
   } catch (error) {
     console.error("Error:", error);
     handleError(res, "Internal Server Error", statusCode.INTERNAL_SERVER_ERROR);
