@@ -1,7 +1,17 @@
 import { Router } from 'express';
 import verifyAuthToken from '../middileware/JwtVerify.js';
-import { createJobProFile,createJobProfileFromAdmin,applyJobs,getUsersDataApplyForJobs,deleteJobProfile,createCompanyProfile,getJobListProfile,getListOfJobsOfJobProvider,editJobProfileFromAdmin,createContactUs,deleteProfile } from '../controllers/JobController.js';
+import multer from 'multer';
+import { createJobProFile,createJobProfileFromAdmin,applyJobs,uploadPDF,getUsersDataApplyForJobs,deleteJobProfile,createCompanyProfile,getJobListProfile,getListOfJobsOfJobProvider,editJobProfileFromAdmin,createContactUs,deleteProfile } from '../controllers/JobController.js';
 const jobRouter = Router();
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        cb(null, 'uploads'); 
+    },
+    filename: (req, file, cb) => {
+        cb(null, `${Date.now()}-${file.originalname}`); 
+    },
+});
+const upload = multer({ storage });
 jobRouter.post("/user-job-profile",verifyAuthToken,createJobProFile)
 jobRouter.post("/create-company-profile/:id",createCompanyProfile)
 jobRouter.post("/job-profile-provider",verifyAuthToken,createJobProfileFromAdmin)
@@ -12,6 +22,7 @@ jobRouter.delete("/delete-job-profile",verifyAuthToken,deleteJobProfile)
 jobRouter.post("/create-contactUs",verifyAuthToken,createContactUs)
 jobRouter.delete("/delete-user-profile",verifyAuthToken,deleteProfile)
 jobRouter.post("/user-apply-jobs",verifyAuthToken,applyJobs)
+jobRouter.post('/upload-pdf',  upload.single('pdf'), uploadPDF);
 jobRouter.get("/get-user-apply-jobs",verifyAuthToken,getUsersDataApplyForJobs)
 
 export default jobRouter;

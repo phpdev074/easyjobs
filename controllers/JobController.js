@@ -5,6 +5,8 @@ import {
   handleFail,
   handleError,
 } from "../responseHandler/response.js";
+import multer from 'multer';
+
 import { jobConstant } from "../constants/jobConstant.js";
 import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
@@ -419,10 +421,12 @@ export const applyJobs = async (req, res) => {
     const jobId = req.query.jobId;
     const jobObjectId = new mongoose.Types.ObjectId(jobId);
     const checkExistJob = await JobProfile.findOne({ _id: jobObjectId });
+
     if (!checkExistJob) {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
-      const appliedJobByUser = await ApplyJobs.create({userId:userObjectId,jobId:jobObjectId})
+      const {resume} =req.body
+      const appliedJobByUser = await ApplyJobs.create({userId:userObjectId,resume,jobId:jobObjectId})
       if(appliedJobByUser)
       {
         handleSuccess(res,appliedJobByUser,"You have applied for this Job Successfully",statusCode?.OK)
@@ -453,3 +457,11 @@ export const getUsersDataApplyForJobs = async(req,res)=>{
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
+export const uploadPDF = async (req, res) => {
+  const { filename, path } = req.file;
+  return res.status(201).json({
+    status: statusCode?.OK,
+    message: "Pdf upload successfully",
+    filename: filename,
+  });
+};
