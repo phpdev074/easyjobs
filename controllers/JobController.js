@@ -263,7 +263,7 @@ export const editJobProfileFromAdmin = async (req, res) => {
         education,
         address,
         startingSalary,
-        availability,
+        availablity,
         maximumSalary,
         totalNumberOfStaff,
         minimumExperience,
@@ -274,6 +274,7 @@ export const editJobProfileFromAdmin = async (req, res) => {
         jobDescriptions,
         image,
         skills,
+        suggestedSkills
       } = req.body;
       const jobProfileToUpdate = {};
       if (jobName) jobProfileToUpdate.jobName = jobName;
@@ -281,7 +282,7 @@ export const editJobProfileFromAdmin = async (req, res) => {
       if (education) jobProfileToUpdate.education = education;
       if (address) jobProfileToUpdate.address = address;
       if (startingSalary) jobProfileToUpdate.startingSalary = startingSalary;
-      if (availability) jobProfileToUpdate.availability = availability;
+      if (availablity) jobProfileToUpdate.availablity = availablity;
       if (maximumSalary) jobProfileToUpdate.maximumSalary = maximumSalary;
       if (totalNumberOfStaff)
         jobProfileToUpdate.totalNumberOfStaff = totalNumberOfStaff;
@@ -299,6 +300,8 @@ export const editJobProfileFromAdmin = async (req, res) => {
       if (image) jobProfileToUpdate.image = image;
       if (skills)
         jobProfileToUpdate.skills = Array.isArray(skills) ? skills : [skills];
+        if (suggestedSkills)
+        jobProfileToUpdate.suggestedSkills = Array.isArray(suggestedSkills) ? suggestedSkills : [suggestedSkills];
       const updatedJobProfile = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
         { $set: jobProfileToUpdate },
@@ -309,13 +312,13 @@ export const editJobProfileFromAdmin = async (req, res) => {
         return handleSuccess(
           res,
           updatedJobProfile,
-          jobConstant.JOB_PROFILE_UPDATED_SUCCESSFULLY,
+          "JOb Profile Updated successfully",
           statusCode.OK
         );
       } else {
         return handleFail(
           res,
-          jobConstant.JOB_PROFILE_UPDATE_FAILED,
+          "Job Profile updated Fail",
           statusCode.BAD_REQUEST
         );
       }
