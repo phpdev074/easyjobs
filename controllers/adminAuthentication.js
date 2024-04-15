@@ -36,7 +36,6 @@ export const login = async (req, res) => {
 };
 export const createAdmin = async (req, res) => {
   try {
-    console.log(req.body);
     const { email, name, mobileNumber, password } = req.body;
     const checkExistEmail = await adminAuthSchema.findOne({ email });
     console.log(checkExistEmail);

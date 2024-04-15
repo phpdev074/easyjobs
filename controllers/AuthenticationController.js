@@ -309,3 +309,35 @@ export const editJobProviderAndSeeker = async (req, res) => {
     handleError(res, "Internal Server Error", statusCode.INTERNAL_SERVER_ERROR);
   }
 };
+export const getAllSeekerUser = async(req,res)=>{
+  try {
+        const getSeekers = await User.find({userType:"jobSeeker"})
+        if(getSeekers)
+        {
+          handleSuccess(res,getSeekers,"All Job Seekers fetched successfully",statusCode?.OK)
+        }
+        else
+        {
+          handleError(res,"Job seekers list fetched failed",statusCode?.BAD_REQUEST)
+        }
+      }
+   catch (error) {  
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
+export const getAllProviderUser = async(req,res)=>{
+  try {
+        const getSeekers = await User.find({userType:"jobProvider"})
+        if(getSeekers)
+        {
+          handleSuccess(res,getSeekers,"All Job Provider fetched successfully",statusCode?.OK)
+        }
+        else
+        {
+          handleError(res,"Job provider list fetched failed",statusCode?.BAD_REQUEST)
+        }
+      }
+   catch (error) {  
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
