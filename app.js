@@ -6,6 +6,7 @@ import cors from 'cors';
 import db from './config/dbConfig.js';
 import userRouter from './router/authenticationRouter.js';
 import jobRouter from './router/jobRouter.js';
+import adminAuthRouter from './router/adminAuthenticationRouter.js';
 import reportJobRouter from './router/reportJobRouter.js';
 const app = express();
 db.on('error', console.error.bind(console, 'MongoDB connection error:'));
@@ -23,6 +24,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cors());
 app.use("/api", userRouter);
+app.use("/api/admin", adminAuthRouter);
 app.use("/api/job", jobRouter);
 app.use("/api/report",reportJobRouter)
 app.use((err,res) => {
