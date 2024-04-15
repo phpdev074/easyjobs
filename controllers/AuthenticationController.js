@@ -309,35 +309,57 @@ export const editJobProviderAndSeeker = async (req, res) => {
     handleError(res, "Internal Server Error", statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-export const getAllSeekerUser = async(req,res)=>{
+const calculatePaginationParams = (page = 1, limit = 10) => {
+  const parsedPage = parseInt(page, 10);
+  const parsedLimit = parseInt(limit, 10);
+
+  const startIndex = (parsedPage - 1) * parsedLimit;
+  const endIndex = parsedPage * parsedLimit;
+
+  return { startIndex, endIndex };
+};
+
+export const getAllSeekerUser = async (req, res) => {
   try {
-        const getSeekers = await User.find({userType:"jobSeeker"})
-        if(getSeekers)
-        {
-          handleSuccess(res,getSeekers,"All Job Seekers fetched successfully",statusCode?.OK)
-        }
-        else
-        {
-          handleError(res,"Job seekers list fetched failed",statusCode?.BAD_REQUEST)
-        }
-      }
-   catch (error) {  
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    const { page = 1, limit = 10 } = req.query;
+    const { startIndex, endIndex } = calculatePaginationParams(page, limit);
+    const getSeekers = await User.find({ userType: "jobSeeker" })
+      .skip(startIndex)
+      .limit(limit);
+    if (getSeekers.length > 0) {
+      handleSuccess(
+        res,
+        getSeekers,
+        `Job Seekers fetched successfully (Page ${page})`,
+        statusCode.OK
+      );
+    } else {
+      handleError(res, "No Job Seekers found", statusCode.NOT_FOUND);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
-}
-export const getAllProviderUser = async(req,res)=>{
+};
+
+export const getAllProviderUser = async (req, res) => {
   try {
-        const getSeekers = await User.find({userType:"jobProvider"})
-        if(getSeekers)
-        {
-          handleSuccess(res,getSeekers,"All Job Provider fetched successfully",statusCode?.OK)
-        }
-        else
-        {
-          handleError(res,"Job provider list fetched failed",statusCode?.BAD_REQUEST)
-        }
-      }
-   catch (error) {  
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    const { page = 1, limit = 10 } = req.query;
+    const { startIndex, endIndex } = calculatePaginationParams(page, limit);
+    const getProviders = await User.find({ userType: "jobProvider" })
+      .skip(startIndex)
+      .limit(limit);
+
+    if (getProviders.length > 0) {
+      handleSuccess(
+        res,
+        getProviders,
+        `Job Providers fetched successfully (Page ${page})`,
+        statusCode.OK
+      );
+    } else {
+      handleError(res, "No Job Providers found", statusCode.NOT_FOUND);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
-}
+};
