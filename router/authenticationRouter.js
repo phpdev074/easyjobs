@@ -23,5 +23,5 @@ userRouter.get("/get-user-profile",verifyAuthToken,getUserProfile)
 userRouter.get("/get-job-provider-profile",verifyAuthToken,getjobProviderprofile)
 userRouter.put("/update-user-profile",verifyAuthToken,editJobProviderAndSeeker)
 userRouter.get("/get-all-seeker",getAllSeekerUser)
-userRouter.get("/get-all-provider",verifyAuthToken,getAllProviderUser)
+userRouter.get("/get-all-provider",getAllProviderUser)
 export default userRouter;
