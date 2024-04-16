@@ -482,3 +482,19 @@ export const blockCompany = async(req,res)=>{
     handleFail(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
+export const getAllBlockCompany = async(req,res)=>{
+  try {
+          const getBlockCompany = await User.find({userType:"jobProvider",isBlocked:true})
+          if(getBlockCompany)
+          {
+              handleSuccess(res,getBlockCompany,"All Blocked users Fetched successfully",statusCode?.OK)
+          }
+          else
+          {
+            handleFail(res,"Block users fetched fail",statusCode?.BAD_REQUEST)
+          }
+  }
+   catch (error) {
+      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
