@@ -334,7 +334,6 @@ const calculatePaginationParams = (page = 1, limit = 10) => {
 
   return { startIndex, endIndex };
 };
-
 export const getAllSeekerUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
@@ -357,7 +356,6 @@ export const getAllSeekerUser = async (req, res) => {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const getAllProviderUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
