@@ -237,12 +237,12 @@ export const editJobProviderAndSeeker = async (req, res) => {
       return handleError(res, "Invalid user type", statusCode.BAD_REQUEST);
     }
     let userData = await User.findOne({ _id: userObjectId });
-    let userJobDescription = await jobSchema.findOne({userId:userObjectId})
+    let userJobDescription = await jobSchema.findOne({ userId: userObjectId });
     if (!userData) {
       return handleError(res, "User not found", statusCode.NOT_FOUND);
     }
-    let updateUserJobDescription = {}
-    const updateData = {}; 
+    let updateUserJobDescription = {};
+    const updateData = {};
 
     if (userType === "jobSeeker") {
       const {
@@ -261,7 +261,7 @@ export const editJobProviderAndSeeker = async (req, res) => {
         skills,
         currentSalary,
         information,
-        expectedSalary
+        expectedSalary,
       } = req.body;
 
       updateData.name = name;
@@ -280,11 +280,23 @@ export const editJobProviderAndSeeker = async (req, res) => {
       updateUserJobDescription.information = information;
       updateUserJobDescription.expectedSalary = expectedSalary;
       updateUserJobDescription.availability = availability;
-      const userupdatedJobDescription = await jobSchema.findOneAndUpdate({userId:userObjectId},updateUserJobDescription,{new:true})
-      const updateUserData = await User.findOneAndUpdate({ _id: userObjectId }, updateData,{new:true});
-      handleSuccess(res,{updateUserData,userupdatedJobDescription},"Update User details Successfully",statusCode?.OK)
-    } 
-    else if (userType === "jobProvider") {
+      const userupdatedJobDescription = await jobSchema.findOneAndUpdate(
+        { userId: userObjectId },
+        updateUserJobDescription,
+        { new: true }
+      );
+      const updateUserData = await User.findOneAndUpdate(
+        { _id: userObjectId },
+        updateData,
+        { new: true }
+      );
+      handleSuccess(
+        res,
+        { updateUserData, userupdatedJobDescription },
+        "Update User details Successfully",
+        statusCode?.OK
+      );
+    } else if (userType === "jobProvider") {
       const {
         companyLogo,
         companyName,
@@ -298,12 +310,16 @@ export const editJobProviderAndSeeker = async (req, res) => {
       updateData.companyEmail = companyEmail;
       updateData.companyAddress = companyAddress;
       updateData.companyInformation = companyInformation;
-      updateData.mobileNumber = mobileNumber; 
+      updateData.mobileNumber = mobileNumber;
       await User.findOneAndUpdate({ _id: userObjectId }, updateData);
       const updatedUser = await User.findOne({ _id: userObjectId });
-      handleSuccess(res, updatedUser, "User data updated successfully", statusCode.OK);
+      handleSuccess(
+        res,
+        updatedUser,
+        "User data updated successfully",
+        statusCode.OK
+      );
     }
-
   } catch (error) {
     console.error("Error:", error);
     handleError(res, "Internal Server Error", statusCode.INTERNAL_SERVER_ERROR);
@@ -323,7 +339,8 @@ export const getAllSeekerUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
-    const getSeekers = await User.find({ userType: "jobSeeker" }).sort({_id:-1})
+    const getSeekers = await User.find({ userType: "jobSeeker" })
+      .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
     if (getSeekers.length > 0) {
@@ -345,7 +362,10 @@ export const getAllProviderUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
-    const getProviders = await User.find({ userType: "jobProvider",isBlocked:null }).sort({_id:-1})
+    const getProviders = await User.find({
+      userType: "jobProvider",
+      isBlocked: { $in: [null, false] },
+    }).sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
 
