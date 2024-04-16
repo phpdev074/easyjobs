@@ -345,7 +345,7 @@ export const getAllProviderUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
-    const getProviders = await User.find({ userType: "jobProvider" }).sort({_id:-1})
+    const getProviders = await User.find({ userType: "jobProvider",isBlocked:null }).sort({_id:-1})
       .skip(startIndex)
       .limit(limit);
 
