@@ -24,6 +24,6 @@ jobRouter.delete("/delete-user-profile",verifyAuthToken,deleteProfile)
 jobRouter.post("/user-apply-jobs",verifyAuthToken,applyJobs)
 jobRouter.post('/upload-pdf',  upload.single('pdf'), uploadPDF);
 jobRouter.get("/get-user-apply-jobs",verifyAuthToken,getUsersDataApplyForJobs)
-jobRouter.put("/block-company",verifyAuthToken,blockCompany)
+jobRouter.put("/block-company",blockCompany)
 
 export default jobRouter;
