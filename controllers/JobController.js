@@ -465,3 +465,20 @@ export const uploadPDF = async (req, res) => {
     filename: filename,
   });
 };
+export const blockCompany = async(req,res)=>{
+  try {
+        const userId = req.query.id
+        const userObjectId = new mongoose.Types.ObjectId(userId)
+        const blockCompanyByAdmin = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:true},{new:true})
+        if(blockCompanyByAdmin)
+        {
+          handleSuccess(res,blockCompanyByAdmin,"Company Blocked SuccessFully",statusCode?.OK)
+        }
+        else
+        {
+          handleError(res,"Company Block Fail",statusCode?.BAD_REQUEST)
+        }
+  } catch (error) {
+    handleFail(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}

@@ -43,6 +43,10 @@ const userSchema = new Schema({
       }
     },
   },
+  isBlocked:{
+    type:Boolean,
+    default:null
+  },
   deviceId: {
     type: String,
     trim: true,

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import verifyAuthToken from '../middileware/JwtVerify.js';
 import multer from 'multer';
-import { createJobProFile,createJobProfileFromAdmin,applyJobs,uploadPDF,getUsersDataApplyForJobs,deleteJobProfile,createCompanyProfile,getJobListProfile,getListOfJobsOfJobProvider,editJobProfileFromAdmin,createContactUs,deleteProfile } from '../controllers/JobController.js';
+import { createJobProFile,createJobProfileFromAdmin,blockCompany,applyJobs,uploadPDF,getUsersDataApplyForJobs,deleteJobProfile,createCompanyProfile,getJobListProfile,getListOfJobsOfJobProvider,editJobProfileFromAdmin,createContactUs,deleteProfile } from '../controllers/JobController.js';
 const jobRouter = Router();
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -24,5 +24,6 @@ jobRouter.delete("/delete-user-profile",verifyAuthToken,deleteProfile)
 jobRouter.post("/user-apply-jobs",verifyAuthToken,applyJobs)
 jobRouter.post('/upload-pdf',  upload.single('pdf'), uploadPDF);
 jobRouter.get("/get-user-apply-jobs",verifyAuthToken,getUsersDataApplyForJobs)
+jobRouter.put("/block-company",verifyAuthToken,blockCompany)
 
 export default jobRouter;
