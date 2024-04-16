@@ -500,12 +500,14 @@ export const getAllBlockCompany = async(req,res)=>{
 }
 export const unBlockCompany = async(req,res)=>{
   try {
+    consoel.log("===>>>here")
         const userId = req.query.id
         const userObjectId = new mongoose.Types.ObjectId(userId)
         const unBlockUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:false},{new:true})
+        console.log("=====>unblockUser",unBlockUser)
         if(unBlockUser)
         {
-          handleSuccess(res,"Company is unblocked successfully",statusCode?.OK)
+          handleSuccess(res,unBlockUser,"Company is unblocked successfully",statusCode?.OK)
         }
         else
         {
