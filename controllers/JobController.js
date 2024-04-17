@@ -515,3 +515,22 @@ export const unBlockCompany = async(req,res)=>{
       handleFail(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
+export const blockUser = async(req,res)=>{
+  try {
+        const userId = req.query.id
+        const userObjectId = new mongoose.Types.ObjectId(userId)
+        const findCurrentUserIsBlocked = await User.findOne({_id:userObjectId}).select("isBlocked")
+        if(findCurrentUserIsBlocked?.isBlocked)
+        {
+          const unBlockUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:false},{new:true});
+          handleSuccess(res,unBlockUser,"User is blocked successfully",statusCode?.OK)
+        }
+        else
+        {
+          const blockedUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:true},{new:true})
+          handleSuccess(res,blockedUser,"User is blocked successfully",statusCode?.OK)
+        }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.BAD_REQUEST)
+  }
+}

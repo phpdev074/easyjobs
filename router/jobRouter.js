@@ -16,7 +16,8 @@ import {
   createContactUs,
   deleteProfile,
   getAllBlockCompany,
-  unBlockCompany
+  unBlockCompany,
+  blockUser
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -55,5 +56,6 @@ jobRouter.get(
 jobRouter.put("/block-company", blockCompany);
 jobRouter.get("/get-block-company",getAllBlockCompany)
 jobRouter.put("/unblock-company",unBlockCompany)
+jobRouter.put("/block-unblock-user",blockUser)
 export default jobRouter;
 
