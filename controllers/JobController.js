@@ -523,7 +523,7 @@ export const blockUser = async(req,res)=>{
         if(findCurrentUserIsBlocked?.isBlocked)
         {
           const unBlockUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:false},{new:true});
-          handleSuccess(res,unBlockUser,"User is blocked successfully",statusCode?.OK)
+          handleSuccess(res,unBlockUser,"User is un-blocked successfully",statusCode?.OK)
         }
         else
         {
