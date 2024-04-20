@@ -338,7 +338,11 @@ export const getAllSeekerUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
-    const getSeekers = await User.find({ userType: "jobSeeker", isBlocked: { $or: [{ isBlocked: null }, { isBlocked: false }] } }).sort({ _id: -1 })
+    const getSeekers = await User.find({
+      userType: "jobSeeker",
+      isBlocked: {$ne:true}
+    })
+      .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
     if (getSeekers.length > 0) {
@@ -362,7 +366,8 @@ export const getAllProviderUser = async (req, res) => {
     const getProviders = await User.find({
       userType: "jobProvider",
       isBlocked: { $in: [null, false] },
-    }).sort({ _id: -1 })
+    })
+      .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
 
