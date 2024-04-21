@@ -350,7 +350,7 @@ export const getAllSeekerUser = async (req, res) => {
     if (getSeekers.length > 0) {
       handleSuccess(
         res,  
-        getSeekers,
+        {getJobDetails,getSeekers},
         `Job Seekers fetched successfully (Page ${page})`,
         statusCode.OK
       );
