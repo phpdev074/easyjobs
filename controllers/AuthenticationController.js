@@ -345,9 +345,11 @@ export const getAllSeekerUser = async (req, res) => {
       .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
+      const getJobDetails = await JobProfile.find().sort({_id:-1})
+      console.log("=====>>>>getJobDetails",getJobDetails)
     if (getSeekers.length > 0) {
       handleSuccess(
-        res,
+        res,  
         getSeekers,
         `Job Seekers fetched successfully (Page ${page})`,
         statusCode.OK
