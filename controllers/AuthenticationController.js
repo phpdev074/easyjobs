@@ -345,7 +345,7 @@ export const getAllSeekerUser = async (req, res) => {
       .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
-      const getJobDetails = await JobProfile.find().sort({_id:-1})
+      const getJobDetails = await jobSchema.find().sort({_id:-1})
       console.log("=====>>>>getJobDetails",getJobDetails)
     if (getSeekers.length > 0) {
       handleSuccess(
