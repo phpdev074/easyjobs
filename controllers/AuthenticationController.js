@@ -385,3 +385,28 @@ export const getAllProviderUser = async (req, res) => {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
+export const getAllBlokedSeekerUser = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const { startIndex, endIndex } = calculatePaginationParams(page, limit);
+    const getSeekers = await User.find({
+      userType: "jobSeeker",
+      isBlocked: true
+    })
+      .sort({ _id: -1 })
+      .skip(startIndex)
+      .limit(limit);
+    if (getSeekers.length > 0) {
+      handleSuccess(
+        res,
+        getSeekers,
+        `Blocked User fetched successfully (Page ${page})`,
+        statusCode.OK
+      );
+    } else {
+      handleError(res, "No Blocked User found", statusCode.NOT_FOUND);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+  }
+};
