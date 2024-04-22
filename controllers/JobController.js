@@ -469,7 +469,7 @@ export const getUsersDataApplyForJobs = async(req,res)=>{
 export const uploadPDF = async (req, res) => {
   try {
     if (!req.files || !req.files.pdf) {
-      return res.status(400).json({ error: "No image provided" });
+      return res.status(400).json({ error: "No PDF provided" });
     }
     console.log("====>>>Here")
     const pdf = req.files.pdf;
@@ -483,7 +483,7 @@ export const uploadPDF = async (req, res) => {
     const uploadCommand = new PutObjectCommand(bucketParams);
     const data = await s3Client.send(uploadCommand);
 
-    const accessibleUrl = `https://${bucketParams.Bucket}.s3.${process.env.REGION}.amazonaws.com/${imageName}`;
+    const accessibleUrl = `https://${bucketParams.Bucket}.s3.${process.env.REGION}.amazonaws.com/${pdfName}`;
 
     return res.status(statusCode?.OK).json({
       status: statusCode?.OK,
