@@ -17,7 +17,8 @@ import {
   deleteProfile,
   getAllBlockCompany,
   unBlockCompany,
-  blockUser
+  blockUser,
+  getContactUs
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -42,6 +43,7 @@ jobRouter.get(
   verifyAuthToken,
   getListOfJobsOfJobProvider
 );
+jobRouter.get("/get-contact",getContactUs)
 jobRouter.put("/edit-job-profile", verifyAuthToken, editJobProfileFromAdmin);
 jobRouter.delete("/delete-job-profile", verifyAuthToken, deleteJobProfile);
 jobRouter.post("/create-contactUs", verifyAuthToken, createContactUs);
