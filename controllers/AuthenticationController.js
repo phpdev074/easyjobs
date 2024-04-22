@@ -363,14 +363,19 @@ export const getAllSeekerUser = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
-    const getSeekers = await User.find({ userType: "jobSeeker" })
+    const getSeekers = await User.find({
+      userType: "jobSeeker",
+      isBlocked: {$ne:true}
+    })
       .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
+      const getJobDetails = await jobSchema.find().sort({_id:-1})
+      console.log("=====>>>>getJobDetails",getJobDetails)
     if (getSeekers.length > 0) {
       handleSuccess(
-        res,
-        getSeekers,
+        res,  
+        {getJobDetails,getSeekers},
         `Job Seekers fetched successfully (Page ${page})`,
         statusCode.OK
       );
@@ -388,7 +393,8 @@ export const getAllProviderUser = async (req, res) => {
     const getProviders = await User.find({
       userType: "jobProvider",
       isBlocked: { $in: [null, false] },
-    }).sort({ _id: -1 })
+    })
+      .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
 
@@ -401,6 +407,31 @@ export const getAllProviderUser = async (req, res) => {
       );
     } else {
       handleError(res, "No Job Providers found", statusCode.NOT_FOUND);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
+  }
+};
+export const getAllBlokedSeekerUser = async (req, res) => {
+  try {
+    const { page = 1, limit = 10 } = req.query;
+    const { startIndex, endIndex } = calculatePaginationParams(page, limit);
+    const getSeekers = await User.find({
+      userType: "jobSeeker",
+      isBlocked: true
+    })
+      .sort({ _id: -1 })
+      .skip(startIndex)
+      .limit(limit);
+    if (getSeekers.length > 0) {
+      handleSuccess(
+        res,
+        getSeekers,
+        `Blocked User fetched successfully (Page ${page})`,
+        statusCode.OK
+      );
+    } else {
+      handleError(res, "No Blocked User found", statusCode.NOT_FOUND);
     }
   } catch (error) {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
