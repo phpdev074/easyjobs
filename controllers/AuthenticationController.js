@@ -3,6 +3,9 @@ import jwt from "jsonwebtoken";
 import User from "../schema/userSchema.js";
 import { generateOTP } from "../utils/generateOtp.js";
 import userConstantMessages from "../constants/usersConstantMessage.js";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { v4 as uuidv4 } from "uuid";
+import { s3Client } from "../helpers/AwsConfig.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
 import JobProfile from "../schema/jobProfileSchema.js";
@@ -162,12 +165,34 @@ export const signUp = async (req, res) => {
   }
 };
 export const uploadImage = async (req, res) => {
-  const { filename, path } = req.file;
-  return res.status(201).json({
-    status: statusCode?.OK,
-    message: "image upload successfully",
-    filename: filename,
-  });
+  try {
+    if (!req.files || !req.files.image) {
+      return res.status(400).json({ error: "No image provided" });
+    }
+
+    const image = req.files.image;
+    const imageName = `${uuidv4()}_${image.name}`;
+    const bucketParams = {
+      Bucket: process.env.AWS_S3_BUCKET_NAME,
+      Key: imageName,
+      Body: image.data,
+      ContentType: image.mimetype,
+    };
+    console.log("=====>>>>>>>",bucketParams)
+    const uploadCommand = new PutObjectCommand(bucketParams);
+    const data = await s3Client.send(uploadCommand);
+
+    const accessibleUrl = `https://${bucketParams.Bucket}.s3.${process.env.REGION}.amazonaws.com/${imageName}`;
+
+    return res.status(statusCode?.OK).json({
+      status: statusCode?.OK,
+      message: "Image uploaded successfully",
+      filename: accessibleUrl,
+    });
+  } catch (error) {
+    console.error("Error uploading image:", error);
+    return res.status(500).json({ error: "Failed to upload image" });
+  }
 };
 export const getUserProfile = async (req, res) => {
   try {

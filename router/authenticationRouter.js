@@ -17,7 +17,8 @@ const userRouter = Router();
 
 userRouter.post("/", loginUser);
 userRouter.post("/verify-otp", verifyOtp);
-userRouter.post('/upload',  upload.single('image'), uploadImage);
+userRouter.post('/upload', uploadImage);
+// userRouter.post('/upload',  upload.single('image'), uploadImage);
 userRouter.post("/signUp/:id",signUp)
 userRouter.get("/get-user-profile",verifyAuthToken,getUserProfile)
 userRouter.get("/get-job-provider-profile",verifyAuthToken,getjobProviderprofile)

@@ -4,11 +4,13 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import db from './config/dbConfig.js';
+import fileUpload from 'express-fileupload';
 import userRouter from './router/authenticationRouter.js';
 import jobRouter from './router/jobRouter.js';
 import adminAuthRouter from './router/adminAuthenticationRouter.js';
 import reportJobRouter from './router/reportJobRouter.js';
 const app = express();
+app.use(fileUpload());
 db.on('error', console.error.bind(console, 'MongoDB connection error:'));
 db.once('open', () => {
     console.log('Connected to MongoDB');
