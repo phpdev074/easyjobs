@@ -471,12 +471,12 @@ export const uploadPDF = async (req, res) => {
     if (!req.files || !req.files.pdf) {
       return res.status(400).json({ error: "No image provided" });
     }
-    const image = req.files.pdf;
-    const imageName = `${uuidv4()}_${image.name}`;
+    const pdf = req.files.pdf;
+    const pdfName = `${uuidv4()}_${pdf.name}`;
     const bucketParams = {
       Bucket: process.env.AWS_S3_BUCKET_NAME,
-      Key: imageName,
-      Body: image.data,
+      Key: pdfName,
+      Body: pdf.data,
       ContentType: "application/pdf",
     };
     const uploadCommand = new PutObjectCommand(bucketParams);
@@ -486,7 +486,7 @@ export const uploadPDF = async (req, res) => {
 
     return res.status(statusCode?.OK).json({
       status: statusCode?.OK,
-      message: "Image uploaded successfully",
+      message: "PDF uploaded successfully",
       filename: accessibleUrl,
     });
   } catch (error) {
