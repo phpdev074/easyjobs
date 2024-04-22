@@ -47,7 +47,8 @@ jobRouter.delete("/delete-job-profile", verifyAuthToken, deleteJobProfile);
 jobRouter.post("/create-contactUs", verifyAuthToken, createContactUs);
 jobRouter.delete("/delete-user-profile", verifyAuthToken, deleteProfile);
 jobRouter.post("/user-apply-jobs", verifyAuthToken, applyJobs);
-jobRouter.post("/upload-pdf", upload.single("pdf"), uploadPDF);
+jobRouter.post("/upload-pdf", uploadPDF);
+// jobRouter.post("/upload-pdf", upload.single("pdf"), uploadPDF);
 jobRouter.get(
   "/get-user-apply-jobs",
   verifyAuthToken,

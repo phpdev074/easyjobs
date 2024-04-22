@@ -5,8 +5,9 @@ import {
   handleFail,
   handleError,
 } from "../responseHandler/response.js";
-import multer from 'multer';
-
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { v4 as uuidv4 } from "uuid";
+import { s3Client } from "../helpers/AwsConfig.js";
 import { jobConstant } from "../constants/jobConstant.js";
 import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
@@ -457,13 +458,41 @@ export const getUsersDataApplyForJobs = async(req,res)=>{
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
+// export const uploadPDF = async (req, res) => {
+//   const { filename, path } = req.file;
+//   return res.status(201).json({
+//     status: statusCode?.OK,
+//     message: "Pdf upload successfully",
+//     filename: filename,
+//   });
+// };
 export const uploadPDF = async (req, res) => {
-  const { filename, path } = req.file;
-  return res.status(201).json({
-    status: statusCode?.OK,
-    message: "Pdf upload successfully",
-    filename: filename,
-  });
+  try {
+    if (!req.files || !req.files.pdf) {
+      return res.status(400).json({ error: "No image provided" });
+    }
+    const image = req.files.pdf;
+    const imageName = `${uuidv4()}_${image.name}`;
+    const bucketParams = {
+      Bucket: process.env.AWS_S3_BUCKET_NAME,
+      Key: imageName,
+      Body: image.data,
+      ContentType: "application/pdf",
+    };
+    const uploadCommand = new PutObjectCommand(bucketParams);
+    const data = await s3Client.send(uploadCommand);
+
+    const accessibleUrl = `https://${bucketParams.Bucket}.s3.${process.env.REGION}.amazonaws.com/${imageName}`;
+
+    return res.status(statusCode?.OK).json({
+      status: statusCode?.OK,
+      message: "Image uploaded successfully",
+      filename: accessibleUrl,
+    });
+  } catch (error) {
+    console.error("Error uploading image:", error);
+    return res.status(500).json({ error: "Failed to upload image" });
+  }
 };
 export const blockCompany = async(req,res)=>{
   try {
