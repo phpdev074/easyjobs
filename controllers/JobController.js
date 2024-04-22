@@ -471,6 +471,7 @@ export const uploadPDF = async (req, res) => {
     if (!req.files || !req.files.pdf) {
       return res.status(400).json({ error: "No image provided" });
     }
+    console.log("====>>>Here")
     const pdf = req.files.pdf;
     const pdfName = `${uuidv4()}_${pdf.name}`;
     const bucketParams = {
