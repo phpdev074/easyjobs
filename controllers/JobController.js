@@ -13,6 +13,8 @@ import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
 import jobSchema from "../schema/jobSchema.js";
 import User from "../schema/userSchema.js";
+import JobCategory from "../schema/jobCategorySchema.js";
+import JobSubCategory from "../schema/jobSubCategorySchema.js";
 import ContactUs from "../schema/contactUsSchema.js";
 import ApplyJobs from "../schema/appliedJobSchema.js";
 export const createJobProFile = async (req, res) => {
@@ -574,5 +576,46 @@ export const blockUser = async(req,res)=>{
         }
   } catch (error) {
     handleError(res,error.message,statusCode?.BAD_REQUEST)
+  }
+}
+export const createJobCategory = async(req,res)=>{
+    try {
+          const{name} = req.body
+          const createCategory = await JobCategory.create({name})
+          if(createCategory)
+          {
+            handleSuccess(res,createCategory,'Category For Job is created',statusCode?.OK)
+          }
+          else
+          {
+            handleError(res,'Failed In creating a category for job',statusCode?.BAD_REQUEST)
+          }
+    } catch (error) {
+      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    }
+}
+export const createJobSubCategoryOnTheBasisOfCategory = async(req,res)=>{
+  try {
+        const jobCategoryId = new mongoose.Types.ObjectId(req.query.id)
+        const existJobCategory = await JobCategory.findOne({_id:jobCategoryId})
+        if(existJobCategory)
+        {
+            const {name} = req.body
+            const createSubCategory = await JobSubCategory.create({jobCategoryId:jobCategoryId,name})
+            if(createSubCategory)
+            {
+              handleSuccess(res,createSubCategory,"Job Sub Category created successfully",statusCode?.OK)
+            }
+            else
+            {
+              handleError(res,"Job SubCatgory Created Fail",statusCode?.BAD_REQUEST)
+            }
+        }
+        else
+        {
+          handleFail(res,"This Category of Job Id is not exist",statusCode?.BAD_REQUEST)
+        }
+  } catch (error) {
+      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }

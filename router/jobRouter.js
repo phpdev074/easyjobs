@@ -18,7 +18,9 @@ import {
   getAllBlockCompany,
   unBlockCompany,
   blockUser,
-  getContactUs
+  getContactUs,
+  createJobSubCategoryOnTheBasisOfCategory,
+  createJobCategory
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -60,5 +62,7 @@ jobRouter.put("/block-company", blockCompany);
 jobRouter.get("/get-block-company",getAllBlockCompany)
 jobRouter.put("/unblock-company",unBlockCompany)
 jobRouter.put("/block-unblock-user",blockUser)
+jobRouter.post("/create-job-category",verifyAuthToken,createJobCategory)
+jobRouter.post("/create-job-sub-category",verifyAuthToken,createJobSubCategoryOnTheBasisOfCategory)
 export default jobRouter;
 
