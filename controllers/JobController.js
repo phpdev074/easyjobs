@@ -426,8 +426,8 @@ export const applyJobs = async (req, res) => {
     if (!checkExistJob) {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
-      const {resume} =req.body
-      const appliedJobByUser = await ApplyJobs.create({userId:userObjectId,resume,jobId:jobObjectId})
+      const {resume,information} =req.body
+      const appliedJobByUser = await ApplyJobs.create({userId:userObjectId,resume,jobId:jobObjectId,information})
       if(appliedJobByUser)
       {
         handleSuccess(res,appliedJobByUser,"You have applied for this Job Successfully",statusCode?.OK)
@@ -458,14 +458,6 @@ export const getUsersDataApplyForJobs = async(req,res)=>{
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
-// export const uploadPDF = async (req, res) => {
-//   const { filename, path } = req.file;
-//   return res.status(201).json({
-//     status: statusCode?.OK,
-//     message: "Pdf upload successfully",
-//     filename: filename,
-//   });
-// };
 export const uploadPDF = async (req, res) => {
   try {
     if (!req.files || !req.files.pdf) {

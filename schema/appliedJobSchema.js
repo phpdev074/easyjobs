@@ -11,6 +11,9 @@ const applyJobsSchema = new mongoose.Schema({
         ref: 'JobProfile',
         required: true
     },
+    information:{
+        type: String
+    },
     resume: {
         type: String
     }
