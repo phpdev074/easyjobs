@@ -449,38 +449,49 @@ export const applyJobs = async (req, res) => {
     if (!checkExistJob) {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
-      const {resume,information} =req.body
-      const appliedJobByUser = await ApplyJobs.create({userId:userObjectId,resume,jobId:jobObjectId,information})
-      if(appliedJobByUser)
-      {
-        handleSuccess(res,appliedJobByUser,"You have applied for this Job Successfully",statusCode?.OK)
-      }
-      else
-      {
-        handleError(res,"Failed to apply for a job",statusCode?.BAD_REQUEST)
+      const { resume, information } = req.body;
+      const appliedJobByUser = await ApplyJobs.create({
+        userId: userObjectId,
+        resume,
+        jobId: jobObjectId,
+        information,
+      });
+      if (appliedJobByUser) {
+        handleSuccess(
+          res,
+          appliedJobByUser,
+          "You have applied for this Job Successfully",
+          statusCode?.OK
+        );
+      } else {
+        handleError(res, "Failed to apply for a job", statusCode?.BAD_REQUEST);
       }
     }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const getUsersDataApplyForJobs = async(req,res)=>{
+export const getUsersDataApplyForJobs = async (req, res) => {
   try {
-        const jobId = req.query.jobId
-        const jobObjectId = new mongoose.Types.ObjectId(jobId)
-        const getListOfJobs = await ApplyJobs.find({jobId:jobObjectId}).populate("userId")
-        if(getListOfJobs)
-        {
-          handleSuccess(res,getListOfJobs,"List of jobs fetched successfully",statusCode?.OK)
-        }
-        else
-        {
-          handleError(res,"List of jobs Failed to fetch",statusCode?.BAD_REQUEST)
-        }
+    const jobId = req.query.jobId;
+    const jobObjectId = new mongoose.Types.ObjectId(jobId);
+    const getListOfJobs = await ApplyJobs.find({ jobId: jobObjectId }).populate(
+      "userId"
+    );
+    if (getListOfJobs) {
+      handleSuccess(
+        res,
+        getListOfJobs,
+        "List of jobs fetched successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "List of jobs Failed to fetch", statusCode?.BAD_REQUEST);
+    }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
 export const uploadPDF = async (req, res) => {
   try {
     if (!req.files || !req.files.pdf) {
@@ -509,113 +520,251 @@ export const uploadPDF = async (req, res) => {
     return res.status(500).json({ error: "Failed to upload image" });
   }
 };
-export const blockCompany = async(req,res)=>{
+export const blockCompany = async (req, res) => {
   try {
-        const userId = req.query.id
-        const userObjectId = new mongoose.Types.ObjectId(userId)
-        const blockCompanyByAdmin = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:true},{new:true})
-        if(blockCompanyByAdmin)
-        {
-          handleSuccess(res,blockCompanyByAdmin,"Company Blocked SuccessFully",statusCode?.OK)
-        }
-        else
-        {
-          handleError(res,"Company Block Fail",statusCode?.BAD_REQUEST)
-        }
-  } catch (error) {
-    handleFail(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
-  }
-}
-export const getAllBlockCompany = async(req,res)=>{
-  try {
-          const getBlockCompany = await User.find({userType:"jobProvider",isBlocked:true})
-          if(getBlockCompany)
-          {
-              handleSuccess(res,getBlockCompany,"All Blocked users Fetched successfully",statusCode?.OK)
-          }
-          else
-          {
-            handleFail(res,"Block users fetched fail",statusCode?.BAD_REQUEST)
-          }
-  }
-   catch (error) {
-      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
-  }
-}
-export const unBlockCompany = async(req,res)=>{
-  try {
-        const userId = req.query.id
-        const userObjectId = new mongoose.Types.ObjectId(userId)
-        const unBlockUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:false},{new:true})
-        if(unBlockUser)
-        {
-          handleSuccess(res,unBlockUser,"Company is unblocked successfully",statusCode?.OK)
-        }
-        else
-        {
-          handleError(res,"Company Unblocked fail",statusCode?.BAD_REQUEST)
-        }
-  } catch (error) {
-      handleFail(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
-  }
-}
-export const blockUser = async(req,res)=>{
-  try {
-        const userId = req.query.id
-        const userObjectId = new mongoose.Types.ObjectId(userId)
-        const findCurrentUserIsBlocked = await User.findOne({_id:userObjectId}).select("isBlocked")
-        if(findCurrentUserIsBlocked?.isBlocked)
-        {
-          const unBlockUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:false},{new:true});
-          handleSuccess(res,unBlockUser,"User is un-blocked successfully",statusCode?.OK)
-        }
-        else
-        {
-          const blockedUser = await User.findOneAndUpdate({_id:userObjectId},{isBlocked:true},{new:true})
-          handleSuccess(res,blockedUser,"User is blocked successfully",statusCode?.OK)
-        }
-  } catch (error) {
-    handleError(res,error.message,statusCode?.BAD_REQUEST)
-  }
-}
-export const createJobCategory = async(req,res)=>{
-    try {
-          const{name} = req.body
-          const createCategory = await JobCategory.create({name})
-          if(createCategory)
-          {
-            handleSuccess(res,createCategory,'Category For Job is created',statusCode?.OK)
-          }
-          else
-          {
-            handleError(res,'Failed In creating a category for job',statusCode?.BAD_REQUEST)
-          }
-    } catch (error) {
-      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    const userId = req.query.id;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const blockCompanyByAdmin = await User.findOneAndUpdate(
+      { _id: userObjectId },
+      { isBlocked: true },
+      { new: true }
+    );
+    if (blockCompanyByAdmin) {
+      handleSuccess(
+        res,
+        blockCompanyByAdmin,
+        "Company Blocked SuccessFully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Company Block Fail", statusCode?.BAD_REQUEST);
     }
-}
-export const createJobSubCategoryOnTheBasisOfCategory = async(req,res)=>{
-  try {
-        const jobCategoryId = new mongoose.Types.ObjectId(req.query.id)
-        const existJobCategory = await JobCategory.findOne({_id:jobCategoryId})
-        if(existJobCategory)
-        {
-            const {name} = req.body
-            const createSubCategory = await JobSubCategory.create({jobCategoryId:jobCategoryId,name})
-            if(createSubCategory)
-            {
-              handleSuccess(res,createSubCategory,"Job Sub Category created successfully",statusCode?.OK)
-            }
-            else
-            {
-              handleError(res,"Job SubCatgory Created Fail",statusCode?.BAD_REQUEST)
-            }
-        }
-        else
-        {
-          handleFail(res,"This Category of Job Id is not exist",statusCode?.BAD_REQUEST)
-        }
   } catch (error) {
-      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
+export const getAllBlockCompany = async (req, res) => {
+  try {
+    const getBlockCompany = await User.find({
+      userType: "jobProvider",
+      isBlocked: true,
+    });
+    if (getBlockCompany) {
+      handleSuccess(
+        res,
+        getBlockCompany,
+        "All Blocked users Fetched successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleFail(res, "Block users fetched fail", statusCode?.BAD_REQUEST);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const unBlockCompany = async (req, res) => {
+  try {
+    const userId = req.query.id;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const unBlockUser = await User.findOneAndUpdate(
+      { _id: userObjectId },
+      { isBlocked: false },
+      { new: true }
+    );
+    if (unBlockUser) {
+      handleSuccess(
+        res,
+        unBlockUser,
+        "Company is unblocked successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Company Unblocked fail", statusCode?.BAD_REQUEST);
+    }
+  } catch (error) {
+    handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const blockUser = async (req, res) => {
+  try {
+    const userId = req.query.id;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
+    const findCurrentUserIsBlocked = await User.findOne({
+      _id: userObjectId,
+    }).select("isBlocked");
+    if (findCurrentUserIsBlocked?.isBlocked) {
+      const unBlockUser = await User.findOneAndUpdate(
+        { _id: userObjectId },
+        { isBlocked: false },
+        { new: true }
+      );
+      handleSuccess(
+        res,
+        unBlockUser,
+        "User is un-blocked successfully",
+        statusCode?.OK
+      );
+    } else {
+      const blockedUser = await User.findOneAndUpdate(
+        { _id: userObjectId },
+        { isBlocked: true },
+        { new: true }
+      );
+      handleSuccess(
+        res,
+        blockedUser,
+        "User is blocked successfully",
+        statusCode?.OK
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.BAD_REQUEST);
+  }
+};
+export const createJobCategory = async (req, res) => {
+  try {
+    const { name } = req.body;
+    const createCategory = await JobCategory.create({ name });
+    if (createCategory) {
+      handleSuccess(
+        res,
+        createCategory,
+        "Category For Job is created",
+        statusCode?.OK
+      );
+    } else {
+      handleError(
+        res,
+        "Failed In creating a category for job",
+        statusCode?.BAD_REQUEST
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const createJobSubCategoryOnTheBasisOfCategory = async (req, res) => {
+  try {
+    const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
+    const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
+    if (existJobCategory) {
+      const { name } = req.body;
+      const createSubCategory = await JobSubCategory.create({
+        jobCategoryId: jobCategoryId,
+        name,
+      });
+      if (createSubCategory) {
+        handleSuccess(
+          res,
+          createSubCategory,
+          "Job Sub Category created successfully",
+          statusCode?.OK
+        );
+      } else {
+        handleError(
+          res,
+          "Job SubCatgory Created Fail",
+          statusCode?.BAD_REQUEST
+        );
+      }
+    } else {
+      handleFail(
+        res,
+        "This Category of Job Id is not exist",
+        statusCode?.BAD_REQUEST
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const getJobCategories = async (req, res) => {
+  try {
+    const getJobAllCategories = await JobCategory.find().sort({ _id: -1 });
+    if (getJobAllCategories) {
+      handleSuccess(
+        res,
+        getJobAllCategories,
+        "All Job Categories Fatched",
+        statusCode?.OK
+      );
+    } else {
+      handleError(
+        res,
+        "Job Categories Fatched Failed",
+        statusCode?.BAD_REQUEST
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const getAllJobSubCategories = async (req, res) => {
+  try {
+    const getJobAllSubCategories = await JobSubCategory.find().sort({
+      _id: -1,
+    });
+    handleSuccess(
+      res,
+      getJobAllSubCategories,
+      "All SubCategories of jobs fetched",
+      statusCode?.OK
+    );
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const getJobSubCategoriesByCategories = async (req, res) => {
+  try {
+    const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
+    const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
+    if (existJobCategory) {
+      const fetchSubCategories = await JobSubCategory.find({
+        jobCategoryId,
+      }).sort({ _id: -1 });
+      handleSuccess(
+        res,
+        fetchSubCategories,
+        "All Sub Categories of this job is fetched",
+        statusCode?.OK
+      );
+    } else {
+      handleError(
+        res,
+        "This Category of Job Id is failed",
+        statusCode?.BAD_REQUEST
+      );
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const editJobCategories = async (req, res) => {
+  try {
+    const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
+    const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
+    if (existJobCategory) {
+      const { name } = req.body;
+      const updateCategory = await JobCategory.findOneAndUpdate(
+        { _id: jobCategoryId },
+        { name },
+        { new: true }
+      );
+      if (updateCategory) {
+        handleSuccess(
+          res,
+          updateCategory,
+          "Category Data updated successfully",
+          statusCode?.OK
+        );
+      } else {
+        handleFail(
+          res,
+          "Category data updation failed",
+          statusCode?.BAD_REQUEST
+        );
+      }
+    }
+  } catch (error) {}
+};

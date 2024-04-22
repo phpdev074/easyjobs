@@ -20,7 +20,9 @@ import {
   blockUser,
   getContactUs,
   createJobSubCategoryOnTheBasisOfCategory,
-  createJobCategory
+  createJobCategory,
+  getJobCategories,
+  getJobSubCategoriesByCategories
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -64,5 +66,11 @@ jobRouter.put("/unblock-company",unBlockCompany)
 jobRouter.put("/block-unblock-user",blockUser)
 jobRouter.post("/create-job-category",verifyAuthToken,createJobCategory)
 jobRouter.post("/create-job-sub-category",verifyAuthToken,createJobSubCategoryOnTheBasisOfCategory)
+jobRouter.get("/get-job-category",verifyAuthToken,getJobCategories);
+jobRouter.get("/get-sub-category-on-the-basis-of-categories",verifyAuthToken,getJobSubCategoriesByCategories);
+// carRouter.put("/edit-job-category");
+// carRouter.put("/edit-job-sub-category");
+// carRouter.delete("/delete-job-category");
+// carRouter.delete("/delete-job-subCategory");
 export default jobRouter;
 
