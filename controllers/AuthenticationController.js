@@ -66,6 +66,7 @@ export const loginUser = async (req, res) => {
     handleError(res, message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
+
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
