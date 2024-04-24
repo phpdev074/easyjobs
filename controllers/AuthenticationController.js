@@ -404,7 +404,7 @@ export const getAllSeekerUser = async (req, res) => {
           image: seeker?.image,
           email: seeker?.email,
           alterNateNumber: seeker?.alterNateNumber,
-          mobileNumber:seeker?.mobileNumber
+          mobileNumber:seeker?.mobileNumber,
           gender:seeker?.gender
         }; 
       }
