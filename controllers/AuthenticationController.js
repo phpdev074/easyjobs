@@ -397,7 +397,11 @@ export const getAllSeekerUser = async (req, res) => {
         };
       } else {
         
-        return null; 
+        return {_id: seeker?._id,
+          name: seeker?.name,
+          image: seeker?.image,
+          email: seeker?.email,
+          alterNateNumber: seeker?.alterNateNumber}; 
       }
     }); 
     console.log("=========>>>>>>>",outputArray)
