@@ -462,10 +462,48 @@ export const getAllBlokedSeekerUser = async (req, res) => {
       .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
+      const getJobDetails = await jobSchema.find().sort({ _id: -1 });
+      let outputArray = getSeekers.map((seeker) => {
+        let matchingItem = getJobDetails.find((details) => {
+          return details?.userId.toString() === seeker?._id.toString(); 
+        });
+      
+        if (matchingItem) {
+          return {
+            _id: seeker?._id,
+            name: seeker?.name,
+            image: seeker?.image,
+            email: seeker?.email,
+            mobileNumber:seeker?.mobileNumber,
+            gender:seeker?.gender,
+            alterNateNumber: seeker?.alterNateNumber,
+            jobType: matchingItem?.jobType,
+            subCategory: matchingItem?.subCategory,
+            availability: matchingItem?.availability,
+            education: matchingItem?.education,
+            experience: matchingItem?.experience,
+            skills: matchingItem?.skills,
+            currentSalary: matchingItem?.currentSalary,
+            information: matchingItem?.information,
+            expectedSalary: matchingItem?.expectedSalary,
+          };
+        } else {
+          
+          return {_id: seeker?._id,
+            name: seeker?.name,
+            image: seeker?.image,
+            email: seeker?.email,
+            alterNateNumber: seeker?.alterNateNumber,
+            mobileNumber:seeker?.mobileNumber,
+            gender:seeker?.gender
+          }; 
+        }
+      }); 
+      console.log("=========>>>>>>>",outputArray)
     if (getSeekers.length > 0) {
       handleSuccess(
         res,
-        getSeekers,
+        outputArray,
         `Blocked User fetched successfully (Page ${page})`,
         statusCode.OK
       );
