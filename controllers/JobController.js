@@ -23,6 +23,7 @@ export const createJobProFile = async (req, res) => {
     const userOId = new mongoose.Types.ObjectId(userId);
     const {
       jobType,
+      subCategory,
       experience,
       education,
       skills,
@@ -55,6 +56,7 @@ export const createJobProFile = async (req, res) => {
     }
     const createJob = await jobSchema.create({
       jobType,
+      subCategory,
       experience,
       education,
       skills: skillsArray,
@@ -768,3 +770,53 @@ export const editJobCategories = async (req, res) => {
     }
   } catch (error) {}
 };
+export const editJobSubCategories = async (req, res) => {
+  try {
+    const subCategoryId = req.query.id;
+    const subCategoryObjectId = new mongoose.Types.ObjectId(subCategoryId);
+    const { name, id } = req.body;
+    const categoryOId = new mongoose.Types.ObjectId(id);
+    const updatedJobDetails = await JobSubCategory.findOneAndUpdate(
+      { _id: subCategoryObjectId },
+      { name, jobCategoryId: categoryOId },
+      {new:true}
+    );
+    if (updatedJobDetails) {
+      handleSuccess(
+        res,
+        updatedJobDetails,
+        "Job Details Updated Successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Job Details Update fail", statusCode?.BAD_REQUEST);
+    }
+  } catch (error) {
+    handleError(res, error.message, statusCode?.BAD_REQUEST);
+  }
+};
+export const delteJobCategories = async(req,res)=>{
+  try {
+        const jobId = req.query.id
+        const jobObjectId = new mongoose.Types.ObjectId(jobId)
+        const delteJobCategoryData = await JobCategory.findOneAndDelete({_id:jobObjectId})
+        await JobSubCategory.deleteMany({jobCategoryId:jobObjectId})
+        if(delteJobCategoryData)
+        {
+          handleSuccess(res,delteJobCategoryData,"This category of the job deleted successfully",statusCode?.OK)
+        }
+        else
+        {
+          handleFail(res,"Failed to delete the job category",statusCode?.BAD_REQUEST)
+        }
+  } catch (error) {
+      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
+export const deleteSubJObCategories = async(req,res)=>{
+  try {
+    
+  } catch (error) {
+    
+  }
+}

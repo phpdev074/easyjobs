@@ -298,6 +298,7 @@ export const editJobProviderAndSeeker = async (req, res) => {
       updateData.mobileNumber = mobileNumber;
       updateData.alterNateNumber = alterNateNumber;
       updateUserJobDescription.jobType = jobType;
+      updateUserJobDescription.subCategory = subCategory;
       updateUserJobDescription.education = education;
       updateUserJobDescription.experience = experience;
       updateUserJobDescription.skills = skills;
