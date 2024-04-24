@@ -66,7 +66,6 @@ export const loginUser = async (req, res) => {
     handleError(res, message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const verifyOtp = async (req, res) => {
   try {
     const userId = req.query.id;
@@ -179,7 +178,7 @@ export const uploadImage = async (req, res) => {
       Body: image.data,
       ContentType: image.mimetype,
     };
-    console.log("=====>>>>>>>",bucketParams)
+    console.log("=====>>>>>>>", bucketParams);
     const uploadCommand = new PutObjectCommand(bucketParams);
     const data = await s3Client.send(uploadCommand);
 
@@ -203,6 +202,7 @@ export const getUserProfile = async (req, res) => {
       _id: userObjectId,
     }).select("-otp");
     const userjobProfile = await jobSchema.findOne({ userId: userObjectId });
+    console.log(userjobProfile);
     if (getLoginUserProfile) {
       if (userjobProfile) {
         handleSuccess(
@@ -367,17 +367,40 @@ export const getAllSeekerUser = async (req, res) => {
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
     const getSeekers = await User.find({
       userType: "jobSeeker",
-      isBlocked: {$ne:true}
+      isBlocked: { $ne: true },
     })
       .sort({ _id: -1 })
       .skip(startIndex)
       .limit(limit);
-      const getJobDetails = await jobSchema.find().sort({_id:-1})
-      console.log("=====>>>>getJobDetails",getJobDetails)
+    const getJobDetails = await jobSchema.find().sort({ _id: -1 });
+    let outputArray = getSeekers.map((seekers) => {
+      let matchingItems = getJobDetails.find((details) => {
+        details?.userId.toString() == seekers?._id.toString();
+      });
+      if (matchingItems) {
+        return {
+          _id: details?.userId,
+          name: getSeekers?.name,
+          image: getSeekers?.image,
+          email: getSeekers?.email,
+          alterNateNumber: getSeekers?.alterNateNumber,
+          jobType: matchingItems?.jobType,
+          subCategory: matchingItems?.subCategory,
+          availability: matchingItems?.availability,
+          education: matchingItems?.education,
+          experience: matchingItems?.experience,
+          skills: matchingItems?.skills,
+          currentSalary: matchingItems?.currentSalary,
+          information: matchingItems?.information,
+          expectedSalary: matchingItems?.expectedSalary,
+        };
+      }
+    });
+    console.log("=========>>>>>>>",outputArray)
     if (getSeekers.length > 0) {
       handleSuccess(
-        res,  
-        {getJobDetails,getSeekers},
+        res,
+        { getJobDetails, getSeekers },
         `Job Seekers fetched successfully (Page ${page})`,
         statusCode.OK
       );
@@ -420,7 +443,7 @@ export const getAllBlokedSeekerUser = async (req, res) => {
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
     const getSeekers = await User.find({
       userType: "jobSeeker",
-      isBlocked: true
+      isBlocked: true,
     })
       .sort({ _id: -1 })
       .skip(startIndex)
