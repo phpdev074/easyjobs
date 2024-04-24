@@ -374,10 +374,8 @@ export const getAllSeekerUser = async (req, res) => {
       .limit(limit);
     const getJobDetails = await jobSchema.find().sort({ _id: -1 });
     let outputArray = getSeekers.map((seeker) => {
-      console.log("====>>seeker", seeker);
       let matchingItem = getJobDetails.find((details) => {
-        console.log("=======>>>details", details);
-        return details?.userId.toString() === seeker?._id.toString(); // Ensure to return a boolean condition
+        return details?.userId.toString() === seeker?._id.toString(); 
       });
     
       if (matchingItem) {
@@ -398,18 +396,15 @@ export const getAllSeekerUser = async (req, res) => {
           expectedSalary: matchingItem?.expectedSalary,
         };
       } else {
-        // Handle case where no matching item is found
-        return null; // or provide default values if needed
+        
+        return null; 
       }
-    });
-    
-    console.log(outputArray);
-    
+    }); 
     console.log("=========>>>>>>>",outputArray)
     if (getSeekers.length > 0) {
       handleSuccess(
         res,
-        { getJobDetails, getSeekers },
+        outputArray,
         `Job Seekers fetched successfully (Page ${page})`,
         statusCode.OK
       );
