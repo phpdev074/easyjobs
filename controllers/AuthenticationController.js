@@ -373,31 +373,38 @@ export const getAllSeekerUser = async (req, res) => {
       .skip(startIndex)
       .limit(limit);
     const getJobDetails = await jobSchema.find().sort({ _id: -1 });
-    let outputArray = getSeekers.map((seekers) => {
-      console.log("====>>seekers",seekers)
-      let matchingItems = getJobDetails.find((details) => {
-        console.log("=======>>>details",details)
-        details?.userId.toString() == seekers?._id.toString();
+    let outputArray = getSeekers.map((seeker) => {
+      console.log("====>>seeker", seeker);
+      let matchingItem = getJobDetails.find((details) => {
+        console.log("=======>>>details", details);
+        return details?.userId.toString() === seeker?._id.toString(); // Ensure to return a boolean condition
       });
-      if (matchingItems) {
+    
+      if (matchingItem) {
         return {
-          _id: details?.userId,
-          name: getSeekers?.name,
-          image: getSeekers?.image,
-          email: getSeekers?.email,
-          alterNateNumber: getSeekers?.alterNateNumber,
-          jobType: matchingItems?.jobType,
-          subCategory: matchingItems?.subCategory,
-          availability: matchingItems?.availability,
-          education: matchingItems?.education,
-          experience: matchingItems?.experience,
-          skills: matchingItems?.skills,
-          currentSalary: matchingItems?.currentSalary,
-          information: matchingItems?.information,
-          expectedSalary: matchingItems?.expectedSalary,
+          _id: seeker?._id,
+          name: seeker?.name,
+          image: seeker?.image,
+          email: seeker?.email,
+          alterNateNumber: seeker?.alterNateNumber,
+          jobType: matchingItem?.jobType,
+          subCategory: matchingItem?.subCategory,
+          availability: matchingItem?.availability,
+          education: matchingItem?.education,
+          experience: matchingItem?.experience,
+          skills: matchingItem?.skills,
+          currentSalary: matchingItem?.currentSalary,
+          information: matchingItem?.information,
+          expectedSalary: matchingItem?.expectedSalary,
         };
+      } else {
+        // Handle case where no matching item is found
+        return null; // or provide default values if needed
       }
     });
+    
+    console.log(outputArray);
+    
     console.log("=========>>>>>>>",outputArray)
     if (getSeekers.length > 0) {
       handleSuccess(
