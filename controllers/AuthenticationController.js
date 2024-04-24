@@ -374,7 +374,9 @@ export const getAllSeekerUser = async (req, res) => {
       .limit(limit);
     const getJobDetails = await jobSchema.find().sort({ _id: -1 });
     let outputArray = getSeekers.map((seekers) => {
+      console.log("====>>seekers",seekers)
       let matchingItems = getJobDetails.find((details) => {
+        console.log("=======>>>details",details)
         details?.userId.toString() == seekers?._id.toString();
       });
       if (matchingItems) {
