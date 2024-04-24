@@ -280,6 +280,7 @@ export const editJobProviderAndSeeker = async (req, res) => {
         image,
         alterNateNumber,
         mobileNumber,
+        subCategory,
         jobType,
         availability,
         education,
