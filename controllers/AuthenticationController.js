@@ -385,6 +385,7 @@ export const getAllSeekerUser = async (req, res) => {
           image: seeker?.image,
           email: seeker?.email,
           mobileNumber:seeker?.mobileNumber,
+          gender:seeker?.gender,
           alterNateNumber: seeker?.alterNateNumber,
           jobType: matchingItem?.jobType,
           subCategory: matchingItem?.subCategory,
@@ -404,6 +405,7 @@ export const getAllSeekerUser = async (req, res) => {
           email: seeker?.email,
           alterNateNumber: seeker?.alterNateNumber,
           mobileNumber:seeker?.mobileNumber
+          gender:seeker?.gender
         }; 
       }
     }); 
