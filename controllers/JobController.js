@@ -825,7 +825,7 @@ export const delteJobCategories = async (req, res) => {
 export const getAppliedJobs = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const getAllAppliedJobs = await ApplyJobs.find({ _id: userId })
+    const getAllAppliedJobs = await ApplyJobs.find({ userId })
       .populate("userId")
       .populate("jobId")
       .sort({ _id: -1 });
