@@ -47,6 +47,10 @@ const userSchema = new Schema({
     type:Boolean,
     default:false
   },
+  likeJobs:{
+    type:[mongoose.Schema.Types.ObjectId],
+    ref:"JobProfile"
+  },
   deviceId: {
     type: String,
     trim: true,

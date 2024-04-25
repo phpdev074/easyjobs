@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { mongo } from "mongoose";
 import jwt from "jsonwebtoken";
 import {
   handleSuccess,
@@ -17,6 +17,7 @@ import JobCategory from "../schema/jobCategorySchema.js";
 import JobSubCategory from "../schema/jobSubCategorySchema.js";
 import ContactUs from "../schema/contactUsSchema.js";
 import ApplyJobs from "../schema/appliedJobSchema.js";
+import favouratesJobSchema from "../schema/favouratesJobSchema.js";
 export const createJobProFile = async (req, res) => {
   try {
     const userId = req.user;
@@ -779,7 +780,7 @@ export const editJobSubCategories = async (req, res) => {
     const updatedJobDetails = await JobSubCategory.findOneAndUpdate(
       { _id: subCategoryObjectId },
       { name, jobCategoryId: categoryOId },
-      {new:true}
+      { new: true }
     );
     if (updatedJobDetails) {
       handleSuccess(
@@ -795,28 +796,92 @@ export const editJobSubCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.BAD_REQUEST);
   }
 };
-export const delteJobCategories = async(req,res)=>{
+export const delteJobCategories = async (req, res) => {
   try {
-        const jobId = req.query.id
-        const jobObjectId = new mongoose.Types.ObjectId(jobId)
-        const delteJobCategoryData = await JobCategory.findOneAndDelete({_id:jobObjectId})
-        await JobSubCategory.deleteMany({jobCategoryId:jobObjectId})
-        if(delteJobCategoryData)
-        {
-          handleSuccess(res,delteJobCategoryData,"This category of the job deleted successfully",statusCode?.OK)
-        }
-        else
-        {
-          handleFail(res,"Failed to delete the job category",statusCode?.BAD_REQUEST)
-        }
+    const jobId = req.query.id;
+    const jobObjectId = new mongoose.Types.ObjectId(jobId);
+    const delteJobCategoryData = await JobCategory.findOneAndDelete({
+      _id: jobObjectId,
+    });
+    await JobSubCategory.deleteMany({ jobCategoryId: jobObjectId });
+    if (delteJobCategoryData) {
+      handleSuccess(
+        res,
+        delteJobCategoryData,
+        "This category of the job deleted successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleFail(
+        res,
+        "Failed to delete the job category",
+        statusCode?.BAD_REQUEST
+      );
+    }
   } catch (error) {
-      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
-export const deleteSubJObCategories = async(req,res)=>{
+};
+export const getAppliedJobs = async (req, res) => {
   try {
-    
+    const userId = new mongoose.Types.ObjectId(req.user);
+    const getAllAppliedJobs = await ApplyJobs.find({ _id: userId })
+      .populate("userId")
+      .populate("jobId")
+      .sort({ _id: -1 });
+    handleSuccess(
+      res,
+      getAllAppliedJobs,
+      "All jobs Feched success fully",
+      statusCode?.OK
+    );
   } catch (error) {
-    
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
+export const addFavouratesJob = async (req, res) => {
+  try {
+    const userId = new mongoose.Types.ObjectId(req.user);
+    const { jobId } = req.body;
+    const jobObjectId = new mongoose.Types.ObjectId(jobId);
+    const findJobDetails = await JobProfile.find(
+      { _id: jobObjectId },
+      { likedUsers: { $elemMatch: { userId } } }
+    );
+    if (findJobDetails) {
+      const unLikeJob = await JobProfile.findOneAndUpdate(
+        { _id: jobObjectId },
+        { $pull: { $likedUsers: userId } },
+        { new: true }
+      );
+      if (unLikeJob) {
+        handleSuccess(
+          res,
+          unLikeJob,
+          "You have unlike this job successfully",
+          statusCode?.OK
+        );
+      } else {
+        handleError(res, "Failed to unlike this job", statusCode?.OK);
+      }
+    } else {
+      const updateJobProfile = await JobProfile.findOneAndUpdate(
+        { _id: jobObjectId },
+        { $push: { likedUsers: userId } },
+        { new: true }
+      );
+      if (updateJobProfile) {
+        handleSuccess(
+          res,
+          updateJobProfile,
+          "You have liked this jobId successfully",
+          statusCode?.OK
+        );
+      } else {
+        handleFail(res, "You have failed to like this Job", statusCode?.OK);
+      }
+    }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+};

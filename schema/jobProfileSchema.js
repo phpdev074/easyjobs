@@ -12,6 +12,10 @@ const jobProfileSchema = new Schema({
     type: String,
     required: true
   },
+  likedUsers:{
+    type: [mongoose.Schema.Types.ObjectId],
+    ref:'User'
+  },
   jobType: {
     type: String, 
     required: true

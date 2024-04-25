@@ -22,7 +22,9 @@ import {
   createJobSubCategoryOnTheBasisOfCategory,
   createJobCategory,
   getJobCategories,
-  getJobSubCategoriesByCategories
+  getJobSubCategoriesByCategories,
+  getAppliedJobs,
+  addFavouratesJob
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -68,9 +70,7 @@ jobRouter.post("/create-job-category",verifyAuthToken,createJobCategory)
 jobRouter.post("/create-job-sub-category",verifyAuthToken,createJobSubCategoryOnTheBasisOfCategory)
 jobRouter.get("/get-job-category",verifyAuthToken,getJobCategories);
 jobRouter.get("/get-sub-category-on-the-basis-of-categories",verifyAuthToken,getJobSubCategoriesByCategories);
-// carRouter.put("/edit-job-category");
-// carRouter.put("/edit-job-sub-category");
-// carRouter.delete("/delete-job-category");
-// carRouter.delete("/delete-job-subCategory");
+jobRouter.get("/get-all-applied-jobs",verifyAuthToken,getAppliedJobs)
+jobRouter.post("/like-unlike-jobProfile",verifyAuthToken,addFavouratesJob)
 export default jobRouter;
 
