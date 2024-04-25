@@ -842,12 +842,13 @@ export const getAppliedJobs = async (req, res) => {
 export const addFavouratesJob = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
+    console.log(userId)
     const { jobId } = req.body;
     const jobObjectId = new mongoose.Types.ObjectId(jobId);
     const findJobDetails = await JobProfile.find(
-      { _id: jobObjectId },
-      { likedUsers: { $elemMatch: { userId } } }
+      { _id: jobObjectId , likedUsers: { $elemMatch: { userId } } }
     );
+    console.log(findJobDetails)
     if (findJobDetails) {
       const unLikeJob = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
