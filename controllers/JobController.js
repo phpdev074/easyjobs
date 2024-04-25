@@ -852,7 +852,7 @@ export const addFavouratesJob = async (req, res) => {
     if (findJobDetails.length>0) {
       const unLikeJob = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
-        { $pull: { $likedUsers: userId } },
+        { $pull: { likedUsers: userId } },
         { new: true }
       );
       if (unLikeJob) {
