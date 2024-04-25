@@ -946,33 +946,26 @@ export const listOfLikedJobs = async (req, res) => {
 export const getAllJobsOfLoginUser = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    let getAllAppliedJobs = await JobProfile.find()
-      .sort({ _id: -1 }).lean();
-      if (!getAllAppliedJobs.likedUsers) {
-        getAllAppliedJobs.likedUsers = [];
-      }
+    let getAllAppliedJobs = await JobProfile.find().sort({ _id: -1 }).lean();
+
+    const transformedJobProfiles = getAllAppliedJobs.map(profile => {
+      console.log(profile);
+      const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.includes(userId);
+      const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.includes(userId);
       
-      if (!getAllAppliedJobs.applyUsers) {
-        getAllAppliedJobs.applyUsers = [];
-      }
-      console.log("=========>>getAllAppliedJobs",getAllAppliedJobs)
-      const transformedJobProfiles = getAllAppliedJobs.map(profile => {
-        console.log(profile)
-        const likedUsersIncludesUser = profile?.likedUsers.includes(userId);
-        const applyUsersIncludesUser = profile?.applyUsers.includes(userId);
+      const transformedProfile = {
+        _id: profile._id,
+        likedUsers: likedUsersIncludesUser,
+        applyUsers: applyUsersIncludesUser
+      };
       
-        const transformedProfile = {
-          _id: profile._id,
-          likedUsers: likedUsersIncludesUser,
-          applyUsers: applyUsersIncludesUser
-        };
-      
-        return transformedProfile;
-      });
+      return transformedProfile;
+    });
+
     handleSuccess(
       res,
       transformedJobProfiles,
-      "All jobs Feched success fully",
+      "All jobs fetched successfully",
       statusCode?.OK
     );
   } catch (error) {
