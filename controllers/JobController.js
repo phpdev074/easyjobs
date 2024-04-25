@@ -856,6 +856,7 @@ export const addFavouratesJob = async (req, res) => {
         { new: true }
       );
       if (unLikeJob) {
+        await favouratesJobSchema.findOneAndDelete({userId,jobId:jobObjectId})
         handleSuccess(
           res,
           unLikeJob,
@@ -872,6 +873,7 @@ export const addFavouratesJob = async (req, res) => {
         { new: true }
       );
       if (updateJobProfile) {
+        await favouratesJobSchema.create({userId,jobId:jobObjectId})
         handleSuccess(
           res,
           updateJobProfile,

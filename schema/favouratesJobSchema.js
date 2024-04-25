@@ -11,10 +11,6 @@ const favouratedJobProfile = new mongoose.Schema({
         ref: 'JobProfile',
         required: true
     },
-    like:{
-        type:Boolean,
-        default:false
-    }
 },{
     timestamps: { createdAt: 'timeStamp' }
 })
