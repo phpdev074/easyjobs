@@ -950,6 +950,7 @@ export const getAllJobsOfLoginUser = async (req, res) => {
       .sort({ _id: -1 }).lean();
 
       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
+        console.log(profile)
         const likedUsersIncludesUser = profile.likedUsers.includes(userId);
         const applyUsersIncludesUser = profile.applyUsers.includes(userId);
       
