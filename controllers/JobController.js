@@ -453,7 +453,6 @@ export const applyJobs = async (req, res) => {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
       const checkUserAlreadyAppliedJobs = await JobProfile.find({_id:jobObjectId,applyUsers:{$in:userObjectId}})
-      console.log("===========>>>checkUserAlreadyAppliedJobs",checkUserAlreadyAppliedJobs)
       if(checkUserAlreadyAppliedJobs.length>0)
       {
         const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
@@ -845,16 +844,24 @@ export const delteJobCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const getAppliedJobs = async (req, res) => {
+export const getAllJobsOfLoginUser = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const getAllAppliedJobs = await ApplyJobs.find({ userId })
-      .populate("userId")
-      .populate("jobId")
+    const getAllAppliedJobs = await ApplyJobs.find()
       .sort({ _id: -1 });
+
+      function transformArray(input, userId) {
+        return input.map(item => {
+          const newItem = { ...item };
+          newItem.applyUsers = newItem.applyUsers ? newItem.applyUsers.includes(userId) : false;
+          newItem.likedUsers = newItem.likedUsers ? newItem.likedUsers.includes(userId) : false;
+          return newItem;
+        });
+      }
+      const outputData = transformArray(getAllAppliedJobs,userId );
     handleSuccess(
       res,
-      getAllAppliedJobs,
+      outputData,
       "All jobs Feched success fully",
       statusCode?.OK
     );
@@ -862,7 +869,6 @@ export const getAppliedJobs = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const addFavouratesJob = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
@@ -914,7 +920,6 @@ export const addFavouratesJob = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const listOfLikedJobs = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
