@@ -453,6 +453,7 @@ export const applyJobs = async (req, res) => {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
       const checkUserAlreadyAppliedJobs = await JobProfile.find({_id:jobObjectId,applyUsers:{$in:userObjectId}})
+      console.log("===========>>>checkUserAlreadyAppliedJobs",checkUserAlreadyAppliedJobs)
       if(checkUserAlreadyAppliedJobs>0)
       {
         const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
