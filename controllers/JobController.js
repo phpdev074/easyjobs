@@ -886,7 +886,7 @@ export const addFavouratesJob = async (req, res) => {
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 };
-export const listOfLikedJobs = async(res,res)=>{
+export const listOfLikedJobs = async(req,res)=>{
   try {
         const userId = new mongoose.Types.ObjectId(req.user)
         const getAllLikedJobs = await favouratesJobSchema.find({userId}).populate("jobId").sort({_id:-1})
