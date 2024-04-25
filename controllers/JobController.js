@@ -452,23 +452,45 @@ export const applyJobs = async (req, res) => {
     if (!checkExistJob) {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
-      const { resume, information } = req.body;
-      const appliedJobByUser = await ApplyJobs.create({
-        userId: userObjectId,
-        resume,
-        jobId: jobObjectId,
-        information,
-      });
-      if (appliedJobByUser) {
-        handleSuccess(
-          res,
-          appliedJobByUser,
-          "You have applied for this Job Successfully",
-          statusCode?.OK
-        );
-      } else {
-        handleError(res, "Failed to apply for a job", statusCode?.BAD_REQUEST);
+      const checkUserAlreadyAppliedJobs = await JobProfile.findOneAndUpdate({_id:jobObjectId,applyUsers:{$in:userObjectId}})
+      if(checkUserAlreadyAppliedJobs>0)
+      {
+        const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
+        if(removeUser)
+        {
+          await ApplyJobs.findOneAndDelete({userId: userObjectId,jobId: jobObjectId})
+          handleSuccess(res,removeUser,"You just unapplied this jobs",statusCode?.OK)
+        }
+        else
+        {
+          handleFail(res,'Failed to remove',statusCode?.BAD_REQUEST)
+        }
       }
+      else
+      {
+        const applyUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$push:{applyUsers:userId}},{new:true})
+        if(applyUser)
+        {
+          const { resume, information } = req.body;
+          const appliedJobByUser = await ApplyJobs.create({
+            userId: userObjectId,
+            resume,
+            jobId: jobObjectId,
+            information,
+          });
+          if (appliedJobByUser) {
+            handleSuccess(
+              res,
+              appliedJobByUser,
+              "You have applied for this Job Successfully",
+              statusCode?.OK
+            );
+          } else {
+            handleError(res, "Failed to apply for a job", statusCode?.BAD_REQUEST);
+          }
+        }
+      }
+      
     }
   } catch (error) {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
@@ -839,11 +861,7 @@ export const getAppliedJobs = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const getJobs = async (req, res) => {
-  try {
-   
-  } catch (error) {}
-};
+
 export const addFavouratesJob = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
