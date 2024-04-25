@@ -954,6 +954,7 @@ export const getAllJobsOfLoginUser = async (req, res) => {
           const newItem = { ...item };
           newItem.applyUsers = newItem.applyUsers ? newItem.applyUsers.includes(userId) : false;
           newItem.likedUsers = newItem.likedUsers ? newItem.likedUsers.includes(userId) : false;
+          console.log(newItem)
           return newItem;
         });
       }
