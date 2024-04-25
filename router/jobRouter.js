@@ -74,5 +74,7 @@ jobRouter.get("/get-sub-category-on-the-basis-of-categories",verifyAuthToken,get
 jobRouter.get("/get-all-applied-jobs",verifyAuthToken,getAppliedJobs)
 jobRouter.post("/like-unlike-jobProfile",verifyAuthToken,addFavouratesJob)
 jobRouter.get("/list-Liked-jobs",verifyAuthToken,listOfLikedJobs)
+jobRouter.get("/get-jobs",verifyAuthToken,getAppliedJobs)
+
 export default jobRouter;
 

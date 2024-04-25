@@ -16,6 +16,10 @@ const jobProfileSchema = new Schema({
     type: [mongoose.Schema.Types.ObjectId],
     ref:'User'
   },
+  applyUsers:{
+    type: [mongoose.Schema.Types.ObjectId],
+    ref:'User'
+  },
   jobType: {
     type: String, 
     required: true

@@ -839,22 +839,31 @@ export const getAppliedJobs = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+export const getJobs = async (req, res) => {
+  try {
+   
+  } catch (error) {}
+};
 export const addFavouratesJob = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
     const { jobId } = req.body;
     const jobObjectId = new mongoose.Types.ObjectId(jobId);
-    const findJobDetails = await JobProfile.find(
-      { _id: jobObjectId , likedUsers: { $in: userId } }
-    );
-    if (findJobDetails.length>0) {
+    const findJobDetails = await JobProfile.find({
+      _id: jobObjectId,
+      likedUsers: { $in: userId },
+    });
+    if (findJobDetails.length > 0) {
       const unLikeJob = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
         { $pull: { likedUsers: userId } },
         { new: true }
       );
       if (unLikeJob) {
-        await favouratesJobSchema.findOneAndDelete({userId,jobId:jobObjectId})
+        await favouratesJobSchema.findOneAndDelete({
+          userId,
+          jobId: jobObjectId,
+        });
         handleSuccess(
           res,
           unLikeJob,
@@ -871,7 +880,7 @@ export const addFavouratesJob = async (req, res) => {
         { new: true }
       );
       if (updateJobProfile) {
-        await favouratesJobSchema.create({userId,jobId:jobObjectId})
+        await favouratesJobSchema.create({ userId, jobId: jobObjectId });
         handleSuccess(
           res,
           updateJobProfile,
@@ -883,22 +892,36 @@ export const addFavouratesJob = async (req, res) => {
       }
     }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const listOfLikedJobs = async(req,res)=>{
+export const listOfLikedJobs = async (req, res) => {
   try {
-        const userId = new mongoose.Types.ObjectId(req.user)
-        const getAllLikedJobs = await favouratesJobSchema.find({userId}).populate("jobId").sort({_id:-1})
-        if(getAllLikedJobs)
-        {
-          handleSuccess(res,getAllLikedJobs,"All Liked jobs Fetched successfully",statusCode?.OK)
-        }
-        else
-        {
-          handleSuccess(res,[],"All Liked jobs Fetched successfully",statusCode?.OK)
-        }
+    const userId = new mongoose.Types.ObjectId(req.user);
+    const getAllLikedJobs = await favouratesJobSchema
+      .find({ userId })
+      .populate({
+        path: "jobId",
+        populate: {
+          path: "userId", 
+        },
+      })
+    if (getAllLikedJobs) {
+      handleSuccess(
+        res,
+        getAllLikedJobs,
+        "All Liked jobs Fetched successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleSuccess(
+        res,
+        [],
+        "All Liked jobs Fetched successfully",
+        statusCode?.OK
+      );
+    }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
