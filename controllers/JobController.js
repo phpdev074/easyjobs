@@ -949,19 +949,21 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     const getAllAppliedJobs = await JobProfile.find()
       .sort({ _id: -1 }).lean();
 
-      function transformArray(input, userId) {
-        return input.map(item => {
-          const newItem = { ...item };
-          newItem.applyUsers = newItem.applyUsers ? newItem.applyUsers.includes(userId) : false;
-          newItem.likedUsers = newItem.likedUsers ? newItem.likedUsers.includes(userId) : false;
-          console.log(newItem)
-          return newItem;
-        });
-      }
-      const outputData = transformArray(getAllAppliedJobs,userId );
+      const transformedJobProfiles = getAllAppliedJobs.map(profile => {
+        const likedUsersIncludesUser = profile.likedUsers.includes(userId);
+        const applyUsersIncludesUser = profile.applyUsers.includes(userId);
+      
+        const transformedProfile = {
+          _id: profile._id,
+          likedUsers: likedUsersIncludesUser,
+          applyUsers: applyUsersIncludesUser
+        };
+      
+        return transformedProfile;
+      });
     handleSuccess(
       res,
-      outputData,
+      transformedJobProfiles,
       "All jobs Feched success fully",
       statusCode?.OK
     );
