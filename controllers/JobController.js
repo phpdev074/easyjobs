@@ -946,9 +946,15 @@ export const listOfLikedJobs = async (req, res) => {
 export const getAllJobsOfLoginUser = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const getAllAppliedJobs = await JobProfile.find()
+    let getAllAppliedJobs = await JobProfile.find()
       .sort({ _id: -1 }).lean();
-
+      if (!getAllAppliedJobs.likedUsers) {
+        getAllAppliedJobs.likedUsers = [];
+      }
+      
+      if (!getAllAppliedJobs.applyUsers) {
+        getAllAppliedJobs.applyUsers = [];
+      }
       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
         console.log(profile)
         const likedUsersIncludesUser = profile?.likedUsers.includes(userId);
