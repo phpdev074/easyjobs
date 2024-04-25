@@ -848,8 +848,8 @@ export const addFavouratesJob = async (req, res) => {
     const findJobDetails = await JobProfile.find(
       { _id: jobObjectId , likedUsers: { $in: [userId ]  } }
     );
-    console.log(findJobDetails)
-    if (findJobDetails) {
+    console.log(findJobDetails )
+    if (findJobDetails.lenght>0) {
       const unLikeJob = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
         { $pull: { $likedUsers: userId } },
