@@ -842,13 +842,11 @@ export const getAppliedJobs = async (req, res) => {
 export const addFavouratesJob = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    console.log(userId)
     const { jobId } = req.body;
     const jobObjectId = new mongoose.Types.ObjectId(jobId);
     const findJobDetails = await JobProfile.find(
       { _id: jobObjectId , likedUsers: { $in: userId } }
     );
-    console.log(findJobDetails )
     if (findJobDetails.length>0) {
       const unLikeJob = await JobProfile.findOneAndUpdate(
         { _id: jobObjectId },
@@ -888,3 +886,19 @@ export const addFavouratesJob = async (req, res) => {
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 };
+export const listOfLikedJobs = async(res,res)=>{
+  try {
+        const userId = new mongoose.Types.ObjectId(req.user)
+        const getAllLikedJobs = await favouratesJobSchema.find({userId}).populate("jobId").sort({_id:-1})
+        if(getAllLikedJobs)
+        {
+          handleSuccess(res,getAllLikedJobs,"All Liked jobs Fetched successfully",statusCode?.OK)
+        }
+        else
+        {
+          handleSuccess(res,[],"All Liked jobs Fetched successfully",statusCode?.OK)
+        }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
