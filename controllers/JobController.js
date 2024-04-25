@@ -846,7 +846,7 @@ export const addFavouratesJob = async (req, res) => {
     const { jobId } = req.body;
     const jobObjectId = new mongoose.Types.ObjectId(jobId);
     const findJobDetails = await JobProfile.find(
-      { _id: jobObjectId , likedUsers: { $elemMatch: { userId } } }
+      { _id: jobObjectId , likedUsers: { $in: [userId ]  } }
     );
     console.log(findJobDetails)
     if (findJobDetails) {
