@@ -848,7 +848,7 @@ export const getAllJobsOfLoginUser = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
     const getAllAppliedJobs = await ApplyJobs.find()
-      .sort({ _id: -1 });
+      .sort({ _id: -1 }).lean();
 
       function transformArray(input, userId) {
         return input.map(item => {
