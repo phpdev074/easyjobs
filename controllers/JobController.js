@@ -951,8 +951,8 @@ export const getAllJobsOfLoginUser = async (req, res) => {
 
       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
         console.log(profile)
-        const likedUsersIncludesUser = profile.likedUsers.includes(userId);
-        const applyUsersIncludesUser = profile.applyUsers.includes(userId);
+        const likedUsersIncludesUser = profile?.likedUsers.includes(userId);
+        const applyUsersIncludesUser = profile?.applyUsers.includes(userId);
       
         const transformedProfile = {
           _id: profile._id,
