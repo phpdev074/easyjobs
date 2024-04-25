@@ -23,7 +23,6 @@ import {
   createJobCategory,
   getJobCategories,
   getJobSubCategoriesByCategories,
-  getAppliedJobs,
   addFavouratesJob,
   listOfLikedJobs,
   getAllJobsOfLoginUser
