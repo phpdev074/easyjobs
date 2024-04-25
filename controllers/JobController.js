@@ -950,12 +950,29 @@ export const getAllJobsOfLoginUser = async (req, res) => {
       .sort({ _id: -1 }).lean();
 
       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
-        console.log(profile)
         const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
         const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
       
         const transformedProfile = {
           _id: profile._id,
+          userId:profile.userId,
+          jobName:profile.jobName,
+          jobType:profile.jobType,
+          education:profile.education,
+          address:profile.address,
+          startingSalary:profile.startingSalary,
+          maximumSalary:profile.maximumSalary,
+          totalNumberOfStaff:profile.totalNumberOfStaff,
+          minimumExperience:profile.minimumExperience,
+          maximumExperience:profile.maximumExperience,
+          genderOfStaffShouldBe:profile.genderOfStaffShouldBe,
+          candidateSpeakingSkillShouldBe:profile.candidateSpeakingSkillShouldBe,
+          isWorkFromHome:profile.isWorkFromHome,
+          availablity:profile.availablity,
+          skills:profile.skills,
+          suggestedSkills:profile.suggestedSkills,
+          jobDescriptions:profile.jobDescriptions,
+          image:profile.image,
           likedUsers: likedUsersIncludesUser,
           applyUsers: applyUsersIncludesUser
         };
