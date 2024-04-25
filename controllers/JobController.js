@@ -943,3 +943,28 @@ export const listOfLikedJobs = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+export const getAllJobsOfLoginUser = async (req, res) => {
+  try {
+    const userId = new mongoose.Types.ObjectId(req.user);
+    const getAllAppliedJobs = await jobP.find()
+      .sort({ _id: -1 }).lean();
+
+      function transformArray(input, userId) {
+        return input.map(item => {
+          const newItem = { ...item };
+          newItem.applyUsers = newItem.applyUsers ? newItem.applyUsers.includes(userId) : false;
+          newItem.likedUsers = newItem.likedUsers ? newItem.likedUsers.includes(userId) : false;
+          return newItem;
+        });
+      }
+      const outputData = transformArray(getAllAppliedJobs,userId );
+    handleSuccess(
+      res,
+      outputData,
+      "All jobs Feched success fully",
+      statusCode?.OK
+    );
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
