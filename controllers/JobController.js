@@ -903,8 +903,10 @@ export const listOfLikedJobs = async (req, res) => {
       .find({ userId })
       .populate({
         path: "jobId",
+        select:'-applyUsers',
         populate: {
           path: "userId", 
+          select:'-likeJobs'
         },
       })
     if (getAllLikedJobs) {
