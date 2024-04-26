@@ -85,7 +85,7 @@ jobRouter.get("/list-Liked-jobs",verifyAuthToken,listOfLikedJobs)
 jobRouter.get("/get-All-jobs",verifyAuthToken,getAllJobsOfLoginUser)
 jobRouter.put("/edit-subCategories",editJobSubCategories)
 jobRouter.put("/edit-Categories",editJobCategories)
-jobRouter.delete("/delete-subCategories",editJobSubCategories)
-jobRouter.delete("/delete-Categories",editJobSubCategories)
+jobRouter.delete("/delete-subCategories",deleteJobSubCategory)
+jobRouter.delete("/delete-Categories",delteJobCategories)
 export default jobRouter;
 
