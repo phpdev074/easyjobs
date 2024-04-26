@@ -217,11 +217,15 @@ export const getJobListProfile = async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
+    // await JobProfile.find().populate("userId").skip(skip)
+    // .limit(limit)
+    //   .sort({ _id: -1 }).lean();
+
     const listOfJobsProfiles = await JobProfile.find()
       .populate("userId")
       .sort({ _id: -1 })
       .skip(skip)
-      .limit(limit);
+      .limit(limit).lean();
       const transformedJobProfiles = listOfJobsProfiles.map(profile => {
         console.log(profile)
         const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile?.likedUsers.toString().includes(userId.toString());
