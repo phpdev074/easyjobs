@@ -223,6 +223,7 @@ export const getJobListProfile = async (req, res) => {
       .skip(skip)
       .limit(limit);
       const transformedJobProfiles = listOfJobsProfiles.map(profile => {
+        console.log(profile)
         const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
         const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
       
