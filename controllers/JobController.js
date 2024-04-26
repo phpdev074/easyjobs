@@ -706,19 +706,31 @@ export const createJobSubCategoryOnTheBasisOfCategory = async (req, res) => {
 };
 export const getJobCategories = async (req, res) => {
   try {
-    const getJobAllCategories = await JobCategory.find().sort({ _id: -1 });
-    if (getJobAllCategories) {
+    const page = parseInt(req.query.page) || 1; 
+    const limit = parseInt(req.query.limit) || 10; 
+    const skip = (page - 1) * limit;
+    const totalCategories = await JobCategory.countDocuments();
+    const totalPages = Math.ceil(totalCategories / limit);
+    const jobCategories = await JobCategory.find()
+      .sort({ _id: -1 })
+      .skip(skip)
+      .limit(limit);
+    if (jobCategories.length > 0) {
       handleSuccess(
         res,
-        getJobAllCategories,
-        "All Job Categories Fatched",
+        {
+          jobCategories,
+          currentPage: page,
+          totalPages
+        },
+        "Job Categories Fetched Successfully",
         statusCode?.OK
       );
     } else {
       handleError(
         res,
-        "Job Categories Fatched Failed",
-        statusCode?.BAD_REQUEST
+        "No Job Categories Found",
+        statusCode?.NOT_FOUND
       );
     }
   } catch (error) {
@@ -727,19 +739,40 @@ export const getJobCategories = async (req, res) => {
 };
 export const getAllJobSubCategories = async (req, res) => {
   try {
-    const getJobAllSubCategories = await JobSubCategory.find().sort({
-      _id: -1,
-    });
-    handleSuccess(
-      res,
-      getJobAllSubCategories,
-      "All SubCategories of jobs fetched",
-      statusCode?.OK
-    );
+    const page = parseInt(req.query.page) || 1; 
+    const limit = parseInt(req.query.limit) || 10; 
+    const skip = (page - 1) * limit;
+    const jobSubCategories = await JobSubCategory.find()
+      .sort({ _id: -1 })
+      .skip(skip)
+      .limit(limit);
+    const totalSubCategories = await JobSubCategory.countDocuments();
+    const totalPages = Math.ceil(totalSubCategories / limit);
+
+    if (jobSubCategories.length > 0) {
+      handleSuccess(
+        res,
+        {
+          jobSubCategories,
+          currentPage: page,
+          totalPages
+        },
+        "Job SubCategories Fetched Successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(
+        res,
+        "No Job SubCategories Found",
+        statusCode?.NOT_FOUND
+      );
+    }
   } catch (error) {
+    // Handle any errors that occur during database query or response handling
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+
 export const getJobSubCategoriesByCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
