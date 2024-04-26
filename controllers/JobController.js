@@ -848,7 +848,7 @@ export const getAppliedJobs = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
     const getAllAppliedJobs = await ApplyJobs.find({ userId })
-      .sort({ _id: -1 }).populate("userId").populate({
+      .sort({ _id: -1 }).populate({
         path: "jobId",
         select:'-applyUsers',
         populate: {
