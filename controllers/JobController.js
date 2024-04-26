@@ -671,10 +671,10 @@ export const createJobCategory = async (req, res) => {
 };
 export const createJobSubCategoryOnTheBasisOfCategory = async (req, res) => {
   try {
-    const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
     if (existJobCategory) {
-      const { name } = req.body;
+      const {id, name } = req.body;
+      const jobCategoryId = new mongoose.Types.ObjectId(id);
       const createSubCategory = await JobSubCategory.create({
         jobCategoryId: jobCategoryId,
         name,
