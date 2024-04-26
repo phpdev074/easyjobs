@@ -225,7 +225,8 @@ export const getJobListProfile = async (req, res) => {
       .populate("userId")
       .sort({ _id: -1 })
       .skip(skip)
-      .limit(limit).lean();
+      .limit(limit)
+      .lean();
       const transformedJobProfiles = listOfJobsProfiles.map(profile => {
         console.log(profile)
         const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile?.likedUsers.toString().includes(userId.toString());
@@ -886,6 +887,16 @@ export const editJobSubCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.BAD_REQUEST);
   }
 };
+export const deleteJobSubCategory = async(req,res)=>{
+    try {
+            const subCategoryId =new mongoose.Types.ObjectId(req.query.id)
+            const deleteSubCategory = await JobSubCategory.findOneAndDelete({_id:subCategoryId})
+            if(deleteSubCategory)
+            {}
+    } catch (error) {
+      
+    }
+}
 export const delteJobCategories = async (req, res) => {
   try {
     const jobId = req.query.id;
@@ -1052,7 +1063,9 @@ export const getAllJobsOfLoginUser = async (req, res) => {
           jobDescriptions:profile.jobDescriptions,
           image:profile.image,
           likedUsers: likedUsersIncludesUser,
-          applyUsers: applyUsersIncludesUser
+          applyUsers: applyUsersIncludesUser,
+          createdAt:profile?.createdAt,
+          updatedAt:profile?.updatedAt
         };
       
         return transformedProfile;
