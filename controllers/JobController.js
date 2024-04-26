@@ -892,9 +892,15 @@ export const deleteJobSubCategory = async(req,res)=>{
             const subCategoryId =new mongoose.Types.ObjectId(req.query.id)
             const deleteSubCategory = await JobSubCategory.findOneAndDelete({_id:subCategoryId})
             if(deleteSubCategory)
-            {}
+            {
+              handleSuccess(res,deleteSubCategory,"Job Sub category is deleted successfully",statusCode?.OK)
+            }
+            else
+            {
+              handleError(res,"Job SubCategory delete fail",statusCode?.BAD_REQUEST)
+            }
     } catch (error) {
-      
+        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
     }
 }
 export const delteJobCategories = async (req, res) => {

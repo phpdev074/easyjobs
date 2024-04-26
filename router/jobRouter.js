@@ -27,7 +27,11 @@ import {
   addFavouratesJob,
   listOfLikedJobs,
   getAllJobsOfLoginUser,
-  getAllJobSubCategories
+  getAllJobSubCategories,
+  deleteJobSubCategory,
+  delteJobCategories,
+  editJobCategories,
+  editJobSubCategories
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -79,5 +83,9 @@ jobRouter.get("/get-all-applied-jobs",verifyAuthToken,getAppliedJobs)
 jobRouter.post("/like-unlike-jobProfile",verifyAuthToken,addFavouratesJob)
 jobRouter.get("/list-Liked-jobs",verifyAuthToken,listOfLikedJobs)
 jobRouter.get("/get-All-jobs",verifyAuthToken,getAllJobsOfLoginUser)
+jobRouter.put("/edit-subCategories",editJobSubCategories)
+jobRouter.put("/edit-Categories",editJobCategories)
+jobRouter.delete("/delete-subCategories",editJobSubCategories)
+jobRouter.delete("/delete-Categories",editJobSubCategories)
 export default jobRouter;
 
