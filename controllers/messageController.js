@@ -5,7 +5,7 @@ import statusCode from "../constants/statusCode.js";
 import User from "../schema/userSchema.js";
 import adminAuthSchema from "../schema/adminAuthSchema.js";
 import { handleSuccess, handleError } from "../responseHandler/response.js";
-import { initializeApp } from "npm i /app";
+import { initializeApp } from "firebase-admin/app";
 initializeApp()
 function sendNotification(name,to) {
   console.log("Inside send Notification Registration");
