@@ -974,7 +974,7 @@ export const addFavouratesJob = async (req, res) => {
         handleSuccess(
           res,
           unLikeJob,
-          "You have unlike this job successfully",
+          "JOb removed from favourite",
           statusCode?.OK
         );
       } else {
@@ -991,7 +991,7 @@ export const addFavouratesJob = async (req, res) => {
         handleSuccess(
           res,
           updateJobProfile,
-          "You have liked this jobId successfully",
+          "Job Add to favourite",
           statusCode?.OK
         );
       } else {
