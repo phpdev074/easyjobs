@@ -70,6 +70,8 @@ jobRouter.get("/get-block-company",getAllBlockCompany)
 jobRouter.put("/unblock-company",unBlockCompany)
 jobRouter.put("/block-unblock-user",blockUser)
 jobRouter.post("/create-job-category",verifyAuthToken,createJobCategory)
+jobRouter.post("/create-job-Cat",createJobCategory)
+jobRouter.post("/create-job-sub-cat",createJobSubCategoryOnTheBasisOfCategory)
 jobRouter.post("/create-job-sub-category",verifyAuthToken,createJobSubCategoryOnTheBasisOfCategory)
 jobRouter.get("/get-job-category",verifyAuthToken,getJobCategories);
 jobRouter.get("/get-category",getJobCategories);
