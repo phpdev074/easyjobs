@@ -1016,7 +1016,11 @@ export const listOfLikedJobs = async (req, res) => {
 export const getAllJobsOfLoginUser = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    let getAllAppliedJobs = await JobProfile.find().populate("userId")
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    let getAllAppliedJobs = await JobProfile.find().populate("userId").skip(skip)
+    .limit(limit);
       .sort({ _id: -1 }).lean();
 
       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
