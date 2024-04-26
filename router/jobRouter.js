@@ -26,7 +26,8 @@ import {
   getJobSubCategoriesByCategories,
   addFavouratesJob,
   listOfLikedJobs,
-  getAllJobsOfLoginUser
+  getAllJobsOfLoginUser,
+  getAllJobSubCategories
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -71,6 +72,8 @@ jobRouter.put("/block-unblock-user",blockUser)
 jobRouter.post("/create-job-category",verifyAuthToken,createJobCategory)
 jobRouter.post("/create-job-sub-category",verifyAuthToken,createJobSubCategoryOnTheBasisOfCategory)
 jobRouter.get("/get-job-category",verifyAuthToken,getJobCategories);
+jobRouter.get("/get-category",getJobCategories);
+jobRouter.get("/get-sub-category",getAllJobSubCategories);
 jobRouter.get("/get-sub-category-on-the-basis-of-categories",verifyAuthToken,getJobSubCategoriesByCategories);
 jobRouter.get("/get-all-applied-jobs",verifyAuthToken,getAppliedJobs)
 jobRouter.post("/like-unlike-jobProfile",verifyAuthToken,addFavouratesJob)
