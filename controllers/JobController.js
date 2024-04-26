@@ -1020,7 +1020,7 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
     let getAllAppliedJobs = await JobProfile.find().populate("userId").skip(skip)
-    .limit(limit);
+    .limit(limit)
       .sort({ _id: -1 }).lean();
 
       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
