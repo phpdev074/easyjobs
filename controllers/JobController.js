@@ -742,7 +742,7 @@ export const getAllJobSubCategories = async (req, res) => {
     const page = parseInt(req.query.page) || 1; 
     const limit = parseInt(req.query.limit) || 10; 
     const skip = (page - 1) * limit;
-    const jobSubCategories = await JobSubCategory.find()
+    const jobSubCategories = await JobSubCategory.find().populate("jobCategoryId")
       .sort({ _id: -1 })
       .skip(skip)
       .limit(limit);
