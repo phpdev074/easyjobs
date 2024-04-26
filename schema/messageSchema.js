@@ -20,7 +20,7 @@ const messageSchema = new Schema({
   },
   type:{
     type:String,
-    enum:["image","text"],
+    enum:["pdf","text"],
     required:true
   },
   message: {
