@@ -18,6 +18,7 @@ import JobSubCategory from "../schema/jobSubCategorySchema.js";
 import ContactUs from "../schema/contactUsSchema.js";
 import ApplyJobs from "../schema/appliedJobSchema.js";
 import favouratesJobSchema from "../schema/favouratesJobSchema.js";
+import { remove } from "lodash";
 export const createJobProFile = async (req, res) => {
   try {
     const userId = req.user;
@@ -808,7 +809,6 @@ export const getAllJobSubCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-
 export const getJobSubCategoriesByCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
@@ -1086,3 +1086,24 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+export const deleteAppliedJob = async(req,res) =>{
+  try {
+    console.log("Inside the delete App;lied Jobs")
+      const userId = new mongoose.Types.ObjectId(req.user)
+      console.log(userId)
+      const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
+      console.log(removeUser)
+      if(removeUser)
+      {
+        await ApplyJobs.findOneAndDelete({userId: userObjectId,jobId: jobObjectId})
+        handleSuccess(res,removeUser,"You just unapplied this jobs",statusCode?.OK)
+      }
+      else
+      {
+        handleFail(res,'Failed to remove',statusCode?.BAD_REQUEST)
+      }
+
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
