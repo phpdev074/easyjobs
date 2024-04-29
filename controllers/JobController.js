@@ -1089,13 +1089,14 @@ export const deleteAppliedJob = async(req,res) =>{
   try {
     console.log("Inside the delete App;lied Jobs")
       const userId = new mongoose.Types.ObjectId(req.user)
+      console.log(req.user,"====>>>userId",userId)
       const jobObjectId = new mongoose.Types.ObjectId(req.query.id)
       const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
       console.log(removeUser)
       if(removeUser)
       {
         console.log("=========>>>userID",userId)
-        const deleteAppliedJobs=await ApplyJobs.findOneAndDelete({userId:userId,jobId: jobObjectId})
+        const deleteAppliedJobs= await ApplyJobs.findOneAndDelete({userId:userId,jobId: jobObjectId})
         console.log("============>>>DeleteAppliedJobs",deleteAppliedJob)
         handleSuccess(res,{removeUser,deleteAppliedJobs},"You just unapplied this jobs",statusCode?.OK)
       }
