@@ -18,7 +18,6 @@ import JobSubCategory from "../schema/jobSubCategorySchema.js";
 import ContactUs from "../schema/contactUsSchema.js";
 import ApplyJobs from "../schema/appliedJobSchema.js";
 import favouratesJobSchema from "../schema/favouratesJobSchema.js";
-import { remove } from "lodash";
 export const createJobProFile = async (req, res) => {
   try {
     const userId = req.user;
