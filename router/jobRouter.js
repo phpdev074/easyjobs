@@ -88,6 +88,6 @@ jobRouter.put("/edit-subCategories",editJobSubCategories)
 jobRouter.put("/edit-Categories",editJobCategories)
 jobRouter.delete("/delete-subCategories",deleteJobSubCategory)
 jobRouter.delete("/delete-Categories",delteJobCategories)
-jobRouter.delete("/delete-applied-jobs",deleteAppliedJob)
+jobRouter.delete("/delete-applied-jobs",verifyAuthToken,deleteAppliedJob)
 export default jobRouter;
 

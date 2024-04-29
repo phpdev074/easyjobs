@@ -1089,7 +1089,6 @@ export const deleteAppliedJob = async(req,res) =>{
   try {
     console.log("Inside the delete App;lied Jobs")
       const userId = new mongoose.Types.ObjectId(req.user)
-      console.log(req.user,"====>>>userId",userId)
       const jobObjectId = new mongoose.Types.ObjectId(req.query.id)
       const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
       console.log(removeUser)
