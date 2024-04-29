@@ -1094,8 +1094,8 @@ export const deleteAppliedJob = async(req,res) =>{
       console.log(removeUser)
       if(removeUser)
       {
-        console.log("=========>>>userID",userId)
-        const deleteAppliedJobs= await ApplyJobs.findOneAndDelete({userId:userId,jobId: jobObjectId})
+        console.log("=========>>>userID",userId,jobObjectId)
+        const deleteAppliedJobs= await ApplyJobs.deleteMany({userId:userId,jobId: jobObjectId})
         console.log("============>>>DeleteAppliedJobs",deleteAppliedJobs)
         handleSuccess(res,{removeUser,deleteAppliedJobs},"You just unapplied this jobs",statusCode?.OK)
       }
