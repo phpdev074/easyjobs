@@ -10,6 +10,7 @@ import jobRouter from './router/jobRouter.js';
 import adminAuthRouter from './router/adminAuthenticationRouter.js';
 import reportJobRouter from './router/reportJobRouter.js';
 import messageRouter from './router/messageRoutes.js';
+import bannerRouter from './router/bannerRouter.js';
 const app = express();
 app.use(fileUpload());
 db.on('error', console.error.bind(console, 'MongoDB connection error:'));
@@ -30,7 +31,8 @@ app.use("/api", userRouter);
 app.use("/api/admin", adminAuthRouter);
 app.use("/api/job", jobRouter);
 app.use('/api/message',messageRouter);
-app.use("/api/report",reportJobRouter)
+app.use("/api/report",reportJobRouter);
+app.use("/api/banner",bannerRouter);
 app.use((err,res) => {
   console.error(err.stack);
   res.status(500).send('Something went wrong!');

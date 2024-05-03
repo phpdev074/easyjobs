@@ -213,62 +213,63 @@ export const createJobProfileFromAdmin = async (req, res) => {
 };
 export const getJobListProfile = async (req, res) => {
   try {
-    const userId = req.user;
+    const userId = new mongoose.Types.ObjectId(req.user);
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
-    // await JobProfile.find().populate("userId").skip(skip)
-    // .limit(limit)
-    //   .sort({ _id: -1 }).lean();
-
-    const listOfJobsProfiles = await JobProfile.find()
+    const searchTerm = req.query.search; 
+    let query = {}; 
+    if (searchTerm) {
+      query.jobName = { $regex: new RegExp(searchTerm, 'i') }; 
+    }
+    const getAllAppliedJobs = await JobProfile.find(query)
       .populate("userId")
-      .sort({ _id: -1 })
       .skip(skip)
       .limit(limit)
+      .sort({ _id: -1 })
       .lean();
-      const transformedJobProfiles = listOfJobsProfiles.map(profile => {
-        console.log(profile)
-        const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile?.likedUsers.toString().includes(userId.toString());
-        const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile?.applyUsers.toString().includes(userId.toString());
+
+    const transformedJobProfiles = getAllAppliedJobs.map(profile => {
+      const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
+      const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
       
-        const transformedProfile = {
-          _id: profile._id,
-          userId:profile.userId,
-          jobName:profile.jobName,
-          jobType:profile.jobType,
-          education:profile.education,
-          address:profile.address,
-          startingSalary:profile.startingSalary,
-          maximumSalary:profile.maximumSalary,
-          totalNumberOfStaff:profile.totalNumberOfStaff,
-          minimumExperience:profile.minimumExperience,
-          maximumExperience:profile.maximumExperience,
-          genderOfStaffShouldBe:profile.genderOfStaffShouldBe,
-          candidateSpeakingSkillShouldBe:profile.candidateSpeakingSkillShouldBe,
-          isWorkFromHome:profile.isWorkFromHome,
-          availablity:profile.availablity,
-          skills:profile.skills,
-          suggestedSkills:profile.suggestedSkills,
-          jobDescriptions:profile.jobDescriptions,
-          image:profile.image,
-          likedUsers: likedUsersIncludesUser,
-          applyUsers: applyUsersIncludesUser
-        };
-      
-        return transformedProfile;
-      });
-    const countListOfJobsProfiles = listOfJobsProfiles.length;
-    const totalPages = Math.ceil(countListOfJobsProfiles / limit);
-    res.status(200).json({
-      status: "success",
-      data: transformedJobProfiles,
-      currentPage: page,
-      totalPages: totalPages,
-      totalItems: countListOfJobsProfiles,
+      const transformedProfile = {
+        _id: profile._id,
+        userId: profile.userId,
+        jobName: profile.jobName,
+        jobType: profile.jobType,
+        education: profile.education,
+        address: profile.address,
+        startingSalary: profile.startingSalary,
+        maximumSalary: profile.maximumSalary,
+        totalNumberOfStaff: profile.totalNumberOfStaff,
+        minimumExperience: profile.minimumExperience,
+        maximumExperience: profile.maximumExperience,
+        genderOfStaffShouldBe: profile.genderOfStaffShouldBe,
+        candidateSpeakingSkillShouldBe: profile.candidateSpeakingSkillShouldBe,
+        isWorkFromHome: profile.isWorkFromHome,
+        availablity: profile.availablity,
+        skills: profile.skills,
+        suggestedSkills: profile.suggestedSkills,
+        jobDescriptions: profile.jobDescriptions,
+        image: profile.image,
+        likedUsers: likedUsersIncludesUser,
+        applyUsers: applyUsersIncludesUser,
+        createdAt: profile.createdAt,
+        updatedAt: profile.updatedAt
+      };
+
+      return transformedProfile;
     });
+
+    handleSuccess(
+      res,
+      transformedJobProfiles,
+      "All jobs fetched successfully",
+      statusCode?.OK
+    );
   } catch (error) {
-    res.status(500).json({ status: "error", message: error.message });
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
 export const getListOfJobsOfJobProvider = async (req, res) => {
@@ -1039,14 +1040,11 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
-    const searchTerm = req.query.search; // Get search term from query parameter
-
-    let query = {}; // Define an empty query object
+    const searchTerm = req.query.search; 
+    let query = {}; 
     if (searchTerm) {
-      // If search term is provided, add search condition for jobName
-      query.jobName = { $regex: new RegExp(searchTerm, 'i') }; // Case-insensitive regex search
+      query.jobName = { $regex: new RegExp(searchTerm, 'i') }; 
     }
-
     const getAllAppliedJobs = await JobProfile.find(query)
       .populate("userId")
       .skip(skip)
@@ -1097,59 +1095,6 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-
-// export const getAllJobsOfLoginUser = async (req, res) => {
-//   try {
-//     const userId = new mongoose.Types.ObjectId(req.user);
-//     const page = parseInt(req.query.page) || 1;
-//     const limit = parseInt(req.query.limit) || 10;
-//     const skip = (page - 1) * limit;
-//     let getAllAppliedJobs = await JobProfile.find().populate("userId").skip(skip)
-//     .limit(limit)
-//       .sort({ _id: -1 }).lean();
-
-//       const transformedJobProfiles = getAllAppliedJobs.map(profile => {
-//         const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
-//         const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
-      
-//         const transformedProfile = {
-//           _id: profile._id,
-//           userId:profile.userId,
-//           jobName:profile.jobName,
-//           jobType:profile.jobType,
-//           education:profile.education,
-//           address:profile.address,
-//           startingSalary:profile.startingSalary,
-//           maximumSalary:profile.maximumSalary,
-//           totalNumberOfStaff:profile.totalNumberOfStaff,
-//           minimumExperience:profile.minimumExperience,
-//           maximumExperience:profile.maximumExperience,
-//           genderOfStaffShouldBe:profile.genderOfStaffShouldBe,
-//           candidateSpeakingSkillShouldBe:profile.candidateSpeakingSkillShouldBe,
-//           isWorkFromHome:profile.isWorkFromHome,
-//           availablity:profile.availablity,
-//           skills:profile.skills,
-//           suggestedSkills:profile.suggestedSkills,
-//           jobDescriptions:profile.jobDescriptions,
-//           image:profile.image,
-//           likedUsers: likedUsersIncludesUser,
-//           applyUsers: applyUsersIncludesUser,
-//           createdAt:profile?.createdAt,
-//           updatedAt:profile?.updatedAt
-//         };
-      
-//         return transformedProfile;
-//       });
-//     handleSuccess(
-//       res,
-//       transformedJobProfiles,
-//       "All jobs Feched success fully",
-//       statusCode?.OK
-//     );
-//   } catch (error) {
-//     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
-//   }
-// };
 export const deleteAppliedJob = async(req,res) =>{
   try {
     console.log("Inside the delete App;lied Jobs")
