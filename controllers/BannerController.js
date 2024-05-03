@@ -1,4 +1,4 @@
-import Banner from "../schema/bannerSchema";
+import Banner from "../schema/bannerSchema.js";
 import {
   handleSuccess,
   handleError,
