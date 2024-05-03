@@ -20,6 +20,10 @@ const jobProfileSchema = new Schema({
     type: [mongoose.Schema.Types.ObjectId],
     ref:'User'
   },
+  status:{
+    type:Boolean,
+    default:false
+  },  
   jobType: {
     type: String, 
     required: true
