@@ -218,12 +218,7 @@ export const getJobListProfile = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
     const searchTerm = req.query.search; 
-    let query = {}; 
-    if (searchTerm) {
-      query.jobName = { $regex: new RegExp(searchTerm, 'i') }; 
-      query.status = {status:false}
-    }
-    const getAllAppliedJobs = await JobProfile.find(query)
+    const getAllAppliedJobs = await JobProfile.find({status:false})
       .populate("userId")
       .skip(skip)
       .limit(limit)
