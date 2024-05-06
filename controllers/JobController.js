@@ -214,8 +214,8 @@ export const createJobProfileFromAdmin = async (req, res) => {
 export const getJobListProfile = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = parseInt(req.query.page) ;
+    const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
     const searchTerm = req.query.search; 
     const getAllAppliedJobs = await JobProfile.find({status: { $in: [false, null] }})
@@ -271,8 +271,8 @@ export const getJobListProfile = async (req, res) => {
 export const getCompleteJobListProfile = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
     const searchTerm = req.query.search; 
     const getAllAppliedJobs = await JobProfile.find({status: true})
@@ -829,8 +829,8 @@ export const createJobSubCategoryOnTheBasisOfCategory = async (req, res) => {
 };
 export const getJobCategories = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1; 
-    const limit = parseInt(req.query.limit) || 10; 
+    const page = parseInt(req.query.page); 
+    const limit = parseInt(req.query.limit); 
     const skip = (page - 1) * limit;
     const totalCategories = await JobCategory.countDocuments();
     const totalPages = Math.ceil(totalCategories / limit);
@@ -862,8 +862,8 @@ export const getJobCategories = async (req, res) => {
 };
 export const getAllJobSubCategories = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1; 
-    const limit = parseInt(req.query.limit) || 10; 
+    const page = parseInt(req.query.page); 
+    const limit = parseInt(req.query.limit); 
     const skip = (page - 1) * limit;
     const jobSubCategories = await JobSubCategory.find().populate("jobCategoryId")
       .sort({ _id: -1 })
@@ -1123,8 +1123,8 @@ export const listOfLikedJobs = async (req, res) => {
 export const getAllJobsOfLoginUser = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
     const searchTerm = req.query.search; 
     let query = {}; 
