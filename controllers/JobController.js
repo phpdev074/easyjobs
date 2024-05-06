@@ -343,7 +343,6 @@ export const updateStatusOfJobProfiles = async (req,res)=>{
 };
 export const reUpdateStatusOfJobProfiles = async (req,res)=>{
   try {
-          console.log("=======>>>here")
           const jobId = new mongoose.Types.ObjectId(req.query.id)
           const updateStatus = await JobProfile.findOneAndUpdate({_id:jobId},{status:false},{new:true})
           console.log(updateStatus)

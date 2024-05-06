@@ -353,7 +353,7 @@ export const editJobProviderAndSeeker = async (req, res) => {
     handleError(res, "Internal Server Error", statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-const calculatePaginationParams = (page = 1, limit = 10) => {
+const calculatePaginationParams = (page , limit) => {
   const parsedPage = parseInt(page, 10);
   const parsedLimit = parseInt(limit, 10);
 
@@ -364,7 +364,7 @@ const calculatePaginationParams = (page = 1, limit = 10) => {
 };
 export const getAllSeekerUser = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { page, limit } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
     const getSeekers = await User.find({
       userType: "jobSeeker",
@@ -427,7 +427,7 @@ export const getAllSeekerUser = async (req, res) => {
 };
 export const getAllProviderUser = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { page, limit } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
     const getProviders = await User.find({
       userType: "jobProvider",
@@ -453,7 +453,7 @@ export const getAllProviderUser = async (req, res) => {
 };
 export const getAllBlokedSeekerUser = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
+    const { page , limit  } = req.query;
     const { startIndex, endIndex } = calculatePaginationParams(page, limit);
     const getSeekers = await User.find({
       userType: "jobSeeker",
