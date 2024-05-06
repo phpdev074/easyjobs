@@ -218,7 +218,7 @@ export const getJobListProfile = async (req, res) => {
     const limit = parseInt(req.query.limit) || 10;
     const skip = (page - 1) * limit;
     const searchTerm = req.query.search; 
-    const getAllAppliedJobs = await JobProfile.find({status:false})
+    const getAllAppliedJobs = await JobProfile.find({status: { $in: [false, null] }})
       .populate("userId")
       .skip(skip)
       .limit(limit)
