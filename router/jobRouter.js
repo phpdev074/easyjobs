@@ -33,7 +33,9 @@ import {
   editJobCategories,
   editJobSubCategories,
   deleteAppliedJob,
-  updateStatusOfJobProfiles
+  updateStatusOfJobProfiles,
+  getCompleteJobListProfile,
+  reUpdateStatusOfJobProfiles
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -53,6 +55,8 @@ jobRouter.post(
   createJobProfileFromAdmin
 );
 jobRouter.get("/get-job-profiles", getJobListProfile);
+jobRouter.get("/get-complete-job-profiles", getCompleteJobListProfile);
+
 jobRouter.get(
   "/get-list-of-jobs-of-job-providers",
   verifyAuthToken,
@@ -71,6 +75,7 @@ jobRouter.get(
   getUsersDataApplyForJobs
 );
 jobRouter.put("/update-job-profile-status",updateStatusOfJobProfiles)
+jobRouter.put("/re-update-job-profile-status",reUpdateStatusOfJobProfiles)
 jobRouter.put("/block-company", blockCompany);
 jobRouter.get("/get-block-company",getAllBlockCompany)
 jobRouter.put("/unblock-company",unBlockCompany)
