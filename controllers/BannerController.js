@@ -41,3 +41,40 @@ export const getBanner = async(req,res)=>{
         handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
     }
 }
+//Action Edit and Delte
+export const editBanner = async(req,res)=>{
+    try {
+            const BannerId = new mongoose.Types.ObjectId(req.query.id);
+            const {image,title} = req.body
+            const bannerUpdateProfile = {};
+            if (image) bannerUpdateProfile.image = image;
+            if (title) bannerUpdateProfile.title = title;
+            const updateBanner = await Banner.findOneAndUpdate({_id:BannerId},{$set:bannerUpdateProfile},{new:true})
+            if(updateBanner) 
+                {
+                    handleSuccess(res,updateBanner,"Banner Updated SuccessFully",statusCode?.OK)
+                }
+            else
+            {
+                handleError(res,"Banner Update Failed",statusCode?.OK)
+            }
+    } catch (error) {
+        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    }
+}
+export const deleteBanner = async(req,res)=>{
+    try {
+            const BannerId = new mongoose.Types.ObjectId(req.query.id);
+            const deleteBannerdata = await Banner.findOneAndDelete({_id:BannerId})
+            if(deleteBannerdata) 
+                {
+                    handleSuccess(res,deleteBannerdata,"Banner Deleted SuccessFully",statusCode?.OK)
+                }
+            else
+            {
+                handleError(res,"Banner delete Failed",statusCode?.OK)
+            }
+    } catch (error) {
+        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    }
+}
