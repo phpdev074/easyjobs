@@ -221,6 +221,7 @@ export const getJobListProfile = async (req, res) => {
     let query = {}; 
     if (searchTerm) {
       query.jobName = { $regex: new RegExp(searchTerm, 'i') }; 
+      query.status = {status:false}
     }
     const getAllAppliedJobs = await JobProfile.find(query)
       .populate("userId")
@@ -270,6 +271,22 @@ export const getJobListProfile = async (req, res) => {
     );
   } catch (error) {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
+export const updateStatusOfJobProfiles = async (req,res)=>{
+  try {
+          const jobId = new mongoose.Types.ObjectId(req.query.id)
+          const updateStatus = await JobProfile.findOneAndUpdate({_id:jobId},{status:true},{new:true})
+          if(updateStatus)
+            {
+              handleSuccess(res,updateStatus,"This Job Vaancy is Completed successfully",statusCode?.OK)
+            }
+            else
+            {
+              handleError(res,"Update Failed",statusCode?.OK)
+            }
+  } catch (error) {
+      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 };
 export const getListOfJobsOfJobProvider = async (req, res) => {

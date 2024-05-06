@@ -32,7 +32,8 @@ import {
   delteJobCategories,
   editJobCategories,
   editJobSubCategories,
-  deleteAppliedJob
+  deleteAppliedJob,
+  updateStatusOfJobProfiles
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -64,12 +65,12 @@ jobRouter.post("/create-contactUs", verifyAuthToken, createContactUs);
 jobRouter.delete("/delete-user-profile", verifyAuthToken, deleteProfile);
 jobRouter.post("/user-apply-jobs", verifyAuthToken, applyJobs);
 jobRouter.post("/upload-pdf", uploadPDF);
-// jobRouter.post("/upload-pdf", upload.single("pdf"), uploadPDF);
 jobRouter.get(
   "/get-user-apply-jobs",
   verifyAuthToken,
   getUsersDataApplyForJobs
 );
+jobRouter.put("/update-job-profile-status",updateStatusOfJobProfiles)
 jobRouter.put("/block-company", blockCompany);
 jobRouter.get("/get-block-company",getAllBlockCompany)
 jobRouter.put("/unblock-company",unBlockCompany)
