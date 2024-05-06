@@ -1,6 +1,6 @@
 import { Router } from "express";
-import verifyAuthToken from "../middileware/JwtVerify.js";
-import { addBanner } from "../controllers/BannerController.js";
+import { addBanner,getBanner } from "../controllers/BannerController.js";
 const bannerRouter =  Router();
 bannerRouter.post("/",addBanner);
+bannerRouter.post("/get-banner",getBanner);
 export default bannerRouter;
