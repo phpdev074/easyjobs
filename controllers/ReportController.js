@@ -9,7 +9,7 @@ import ReportedJob from "../schema/reportJobsSchema.js";
 import JobProfile from "../schema/jobProfileSchema.js";
 export const createReport = async (req, res) => {
   try {
-    const userId = req.userId;
+    const userId = req.user;
     const jobId = req.query.jobId;
     if (!jobId) {
       handleError(res, "JOb Id is required", statusCode?.BAD_REQUEST);
