@@ -57,7 +57,7 @@ jobRouter.post(
 );
 jobRouter.get("/get-job-profiles", getJobListProfile);
 jobRouter.get("/get-complete-job-profiles", getCompleteJobListProfile);
-
+jobRouter.get("/get-all-applied-job-profiles",getAllAppliedJobProfiles);
 jobRouter.get(
   "/get-list-of-jobs-of-job-providers",
   verifyAuthToken,
@@ -96,6 +96,6 @@ jobRouter.put("/edit-Categories",editJobCategories)
 jobRouter.delete("/delete-subCategories",deleteJobSubCategory)
 jobRouter.delete("/delete-Categories",delteJobCategories)
 jobRouter.delete("/delete-applied-jobs",verifyAuthToken,deleteAppliedJob)
-jobRouter.get("/get-all-applied-jobs",getAllAppliedJobProfiles)
+
 export default jobRouter;
 

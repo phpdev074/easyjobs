@@ -214,21 +214,27 @@ export const createJobProfileFromAdmin = async (req, res) => {
 export const getJobListProfile = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
-    const page = parseInt(req.query.page) ;
+    const page = parseInt(req.query.page);
     const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
-    const searchTerm = req.query.search; 
-    const getAllAppliedJobs = await JobProfile.find({status: { $in: [false, null] }})
+    const searchTerm = req.query.search;
+    const getAllAppliedJobs = await JobProfile.find({
+      status: { $in: [false, null] },
+    })
       .populate("userId")
       .skip(skip)
       .limit(limit)
       .sort({ _id: -1 })
       .lean();
 
-    const transformedJobProfiles = getAllAppliedJobs.map(profile => {
-      const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
-      const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
-      
+    const transformedJobProfiles = getAllAppliedJobs.map((profile) => {
+      const likedUsersIncludesUser =
+        Array.isArray(profile?.likedUsers) &&
+        profile.likedUsers.toString().includes(userId.toString());
+      const applyUsersIncludesUser =
+        Array.isArray(profile?.applyUsers) &&
+        profile.applyUsers.toString().includes(userId.toString());
+
       const transformedProfile = {
         _id: profile._id,
         userId: profile.userId,
@@ -252,7 +258,7 @@ export const getJobListProfile = async (req, res) => {
         likedUsers: likedUsersIncludesUser,
         applyUsers: applyUsersIncludesUser,
         createdAt: profile.createdAt,
-        updatedAt: profile.updatedAt
+        updatedAt: profile.updatedAt,
       };
 
       return transformedProfile;
@@ -274,18 +280,22 @@ export const getCompleteJobListProfile = async (req, res) => {
     const page = parseInt(req.query.page);
     const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
-    const searchTerm = req.query.search; 
-    const getAllAppliedJobs = await JobProfile.find({status: true})
+    const searchTerm = req.query.search;
+    const getAllAppliedJobs = await JobProfile.find({ status: true })
       .populate("userId")
       .skip(skip)
       .limit(limit)
       .sort({ _id: -1 })
       .lean();
 
-    const transformedJobProfiles = getAllAppliedJobs.map(profile => {
-      const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
-      const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
-      
+    const transformedJobProfiles = getAllAppliedJobs.map((profile) => {
+      const likedUsersIncludesUser =
+        Array.isArray(profile?.likedUsers) &&
+        profile.likedUsers.toString().includes(userId.toString());
+      const applyUsersIncludesUser =
+        Array.isArray(profile?.applyUsers) &&
+        profile.applyUsers.toString().includes(userId.toString());
+
       const transformedProfile = {
         _id: profile._id,
         userId: profile.userId,
@@ -309,7 +319,7 @@ export const getCompleteJobListProfile = async (req, res) => {
         likedUsers: likedUsersIncludesUser,
         applyUsers: applyUsersIncludesUser,
         createdAt: profile.createdAt,
-        updatedAt: profile.updatedAt
+        updatedAt: profile.updatedAt,
       };
 
       return transformedProfile;
@@ -325,37 +335,49 @@ export const getCompleteJobListProfile = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const updateStatusOfJobProfiles = async (req,res)=>{
+export const updateStatusOfJobProfiles = async (req, res) => {
   try {
-          const jobId = new mongoose.Types.ObjectId(req.query.id)
-          const updateStatus = await JobProfile.findOneAndUpdate({_id:jobId},{status:true},{new:true})
-          if(updateStatus)
-            {
-              handleSuccess(res,updateStatus,"This Job Vaancy is Completed successfully",statusCode?.OK)
-            }
-            else
-            {
-              handleError(res,"Update Failed",statusCode?.OK)
-            }
+    const jobId = new mongoose.Types.ObjectId(req.query.id);
+    const updateStatus = await JobProfile.findOneAndUpdate(
+      { _id: jobId },
+      { status: true },
+      { new: true }
+    );
+    if (updateStatus) {
+      handleSuccess(
+        res,
+        updateStatus,
+        "This Job Vaancy is Completed successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Update Failed", statusCode?.OK);
+    }
   } catch (error) {
-      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const reUpdateStatusOfJobProfiles = async (req,res)=>{
+export const reUpdateStatusOfJobProfiles = async (req, res) => {
   try {
-          const jobId = new mongoose.Types.ObjectId(req.query.id)
-          const updateStatus = await JobProfile.findOneAndUpdate({_id:jobId},{status:false},{new:true})
-          console.log(updateStatus)
-          if(updateStatus)
-            {
-              handleSuccess(res,updateStatus,"This Job Vaancy is Veccant",statusCode?.OK)
-            }
-            else
-            {
-              handleError(res,"Update Failed",statusCode?.OK)
-            }
+    const jobId = new mongoose.Types.ObjectId(req.query.id);
+    const updateStatus = await JobProfile.findOneAndUpdate(
+      { _id: jobId },
+      { status: false },
+      { new: true }
+    );
+    console.log(updateStatus);
+    if (updateStatus) {
+      handleSuccess(
+        res,
+        updateStatus,
+        "This Job Vaancy is Veccant",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Update Failed", statusCode?.OK);
+    }
   } catch (error) {
-      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
 export const getListOfJobsOfJobProvider = async (req, res) => {
@@ -575,25 +597,37 @@ export const applyJobs = async (req, res) => {
     if (!checkExistJob) {
       handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
     } else {
-      const checkUserAlreadyAppliedJobs = await JobProfile.find({_id:jobObjectId,applyUsers:{$in:userObjectId}})
-      if(checkUserAlreadyAppliedJobs.length>0)
-      {
-        const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
-        if(removeUser)
-        {
-          await ApplyJobs.findOneAndDelete({userId: userObjectId,jobId: jobObjectId})
-          handleSuccess(res,removeUser,"You just unapplied this jobs",statusCode?.OK)
+      const checkUserAlreadyAppliedJobs = await JobProfile.find({
+        _id: jobObjectId,
+        applyUsers: { $in: userObjectId },
+      });
+      if (checkUserAlreadyAppliedJobs.length > 0) {
+        const removeUser = await JobProfile.findOneAndUpdate(
+          { _id: jobObjectId },
+          { $pull: { applyUsers: userId } },
+          { new: true }
+        );
+        if (removeUser) {
+          await ApplyJobs.findOneAndDelete({
+            userId: userObjectId,
+            jobId: jobObjectId,
+          });
+          handleSuccess(
+            res,
+            removeUser,
+            "You just unapplied this jobs",
+            statusCode?.OK
+          );
+        } else {
+          handleFail(res, "Failed to remove", statusCode?.BAD_REQUEST);
         }
-        else
-        {
-          handleFail(res,'Failed to remove',statusCode?.BAD_REQUEST)
-        }
-      }
-      else
-      {
-        const applyUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$push:{applyUsers:userId}},{new:true})
-        if(applyUser)
-        {
+      } else {
+        const applyUser = await JobProfile.findOneAndUpdate(
+          { _id: jobObjectId },
+          { $push: { applyUsers: userId } },
+          { new: true }
+        );
+        if (applyUser) {
           const { resume, information } = req.body;
           const appliedJobByUser = await ApplyJobs.create({
             userId: userObjectId,
@@ -609,11 +643,14 @@ export const applyJobs = async (req, res) => {
               statusCode?.OK
             );
           } else {
-            handleError(res, "Failed to apply for a job", statusCode?.BAD_REQUEST);
+            handleError(
+              res,
+              "Failed to apply for a job",
+              statusCode?.BAD_REQUEST
+            );
           }
         }
       }
-      
     }
   } catch (error) {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
@@ -794,7 +831,7 @@ export const createJobCategory = async (req, res) => {
 };
 export const createJobSubCategoryOnTheBasisOfCategory = async (req, res) => {
   try {
-    const {id, name } = req.body;
+    const { id, name } = req.body;
     const jobCategoryId = new mongoose.Types.ObjectId(id);
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
     if (existJobCategory) {
@@ -829,8 +866,8 @@ export const createJobSubCategoryOnTheBasisOfCategory = async (req, res) => {
 };
 export const getJobCategories = async (req, res) => {
   try {
-    const page = parseInt(req.query.page); 
-    const limit = parseInt(req.query.limit); 
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
     const totalCategories = await JobCategory.countDocuments();
     const totalPages = Math.ceil(totalCategories / limit);
@@ -844,17 +881,13 @@ export const getJobCategories = async (req, res) => {
         {
           jobCategories,
           currentPage: page,
-          totalPages
+          totalPages,
         },
         "Job Categories Fetched Successfully",
         statusCode?.OK
       );
     } else {
-      handleError(
-        res,
-        "No Job Categories Found",
-        statusCode?.NOT_FOUND
-      );
+      handleError(res, "No Job Categories Found", statusCode?.NOT_FOUND);
     }
   } catch (error) {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
@@ -862,10 +895,11 @@ export const getJobCategories = async (req, res) => {
 };
 export const getAllJobSubCategories = async (req, res) => {
   try {
-    const page = parseInt(req.query.page); 
-    const limit = parseInt(req.query.limit); 
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
-    const jobSubCategories = await JobSubCategory.find().populate("jobCategoryId")
+    const jobSubCategories = await JobSubCategory.find()
+      .populate("jobCategoryId")
       .sort({ _id: -1 })
       .skip(skip)
       .limit(limit);
@@ -878,17 +912,13 @@ export const getAllJobSubCategories = async (req, res) => {
         {
           jobSubCategories,
           currentPage: page,
-          totalPages
+          totalPages,
         },
         "Job SubCategories Fetched Successfully",
         statusCode?.OK
       );
     } else {
-      handleError(
-        res,
-        "No Job SubCategories Found",
-        statusCode?.NOT_FOUND
-      );
+      handleError(res, "No Job SubCategories Found", statusCode?.NOT_FOUND);
     }
   } catch (error) {
     // Handle any errors that occur during database query or response handling
@@ -973,22 +1003,26 @@ export const editJobSubCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.BAD_REQUEST);
   }
 };
-export const deleteJobSubCategory = async(req,res)=>{
-    try {
-            const subCategoryId =new mongoose.Types.ObjectId(req.query.id)
-            const deleteSubCategory = await JobSubCategory.findOneAndDelete({_id:subCategoryId})
-            if(deleteSubCategory)
-            {
-              handleSuccess(res,deleteSubCategory,"Job Sub category is deleted successfully",statusCode?.OK)
-            }
-            else
-            {
-              handleError(res,"Job SubCategory delete fail",statusCode?.BAD_REQUEST)
-            }
-    } catch (error) {
-        handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+export const deleteJobSubCategory = async (req, res) => {
+  try {
+    const subCategoryId = new mongoose.Types.ObjectId(req.query.id);
+    const deleteSubCategory = await JobSubCategory.findOneAndDelete({
+      _id: subCategoryId,
+    });
+    if (deleteSubCategory) {
+      handleSuccess(
+        res,
+        deleteSubCategory,
+        "Job Sub category is deleted successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Job SubCategory delete fail", statusCode?.BAD_REQUEST);
     }
-}
+  } catch (error) {
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
+  }
+};
 export const delteJobCategories = async (req, res) => {
   try {
     const jobId = req.query.id;
@@ -1019,12 +1053,13 @@ export const getAppliedJobs = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
     const getAllAppliedJobs = await ApplyJobs.find({ userId })
-      .sort({ _id: -1 }).populate({
+      .sort({ _id: -1 })
+      .populate({
         path: "jobId",
-        select:'-applyUsers',
+        select: "-applyUsers",
         populate: {
-          path: "userId", 
-          select:'-likeJobs'
+          path: "userId",
+          select: "-likeJobs",
         },
       });
     handleSuccess(
@@ -1095,12 +1130,12 @@ export const listOfLikedJobs = async (req, res) => {
       .find({ userId })
       .populate({
         path: "jobId",
-        select:'-applyUsers',
+        select: "-applyUsers",
         populate: {
-          path: "userId", 
-          select:'-likeJobs'
+          path: "userId",
+          select: "-likeJobs",
         },
-      })
+      });
     if (getAllLikedJobs) {
       handleSuccess(
         res,
@@ -1126,10 +1161,10 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     const page = parseInt(req.query.page);
     const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
-    const searchTerm = req.query.search; 
-    let query = {}; 
+    const searchTerm = req.query.search;
+    let query = {};
     if (searchTerm) {
-      query.jobName = { $regex: new RegExp(searchTerm, 'i') }; 
+      query.jobName = { $regex: new RegExp(searchTerm, "i") };
     }
     const getAllAppliedJobs = await JobProfile.find(query)
       .populate("userId")
@@ -1138,10 +1173,14 @@ export const getAllJobsOfLoginUser = async (req, res) => {
       .sort({ _id: -1 })
       .lean();
 
-    const transformedJobProfiles = getAllAppliedJobs.map(profile => {
-      const likedUsersIncludesUser = Array.isArray(profile?.likedUsers) && profile.likedUsers.toString().includes(userId.toString());
-      const applyUsersIncludesUser = Array.isArray(profile?.applyUsers) && profile.applyUsers.toString().includes(userId.toString());
-      
+    const transformedJobProfiles = getAllAppliedJobs.map((profile) => {
+      const likedUsersIncludesUser =
+        Array.isArray(profile?.likedUsers) &&
+        profile.likedUsers.toString().includes(userId.toString());
+      const applyUsersIncludesUser =
+        Array.isArray(profile?.applyUsers) &&
+        profile.applyUsers.toString().includes(userId.toString());
+
       const transformedProfile = {
         _id: profile._id,
         userId: profile.userId,
@@ -1165,7 +1204,7 @@ export const getAllJobsOfLoginUser = async (req, res) => {
         likedUsers: likedUsersIncludesUser,
         applyUsers: applyUsersIncludesUser,
         createdAt: profile.createdAt,
-        updatedAt: profile.updatedAt
+        updatedAt: profile.updatedAt,
       };
 
       return transformedProfile;
@@ -1181,41 +1220,53 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const deleteAppliedJob = async(req,res) =>{
+export const deleteAppliedJob = async (req, res) => {
   try {
-    console.log("Inside the delete App;lied Jobs")
-      const userId = new mongoose.Types.ObjectId(req.user)
-      const jobObjectId = new mongoose.Types.ObjectId(req.query.id)
-      const removeUser = await JobProfile.findOneAndUpdate({_id:jobObjectId},{$pull:{applyUsers:userId}},{new:true})
-      console.log(removeUser)
-      if(removeUser)
-      {
-        console.log("=========>>>userID",userId,jobObjectId)
-        const deleteAppliedJobs= await ApplyJobs.deleteMany({userId:userId,jobId: jobObjectId})
-        console.log("============>>>DeleteAppliedJobs",deleteAppliedJobs)
-        handleSuccess(res,{removeUser,deleteAppliedJobs},"You just unapplied this jobs",statusCode?.OK)
-      }
-      else
-      {
-        handleFail(res,'Failed to remove',statusCode?.BAD_REQUEST)
-      }
-
+    console.log("Inside the delete App;lied Jobs");
+    const userId = new mongoose.Types.ObjectId(req.user);
+    const jobObjectId = new mongoose.Types.ObjectId(req.query.id);
+    const removeUser = await JobProfile.findOneAndUpdate(
+      { _id: jobObjectId },
+      { $pull: { applyUsers: userId } },
+      { new: true }
+    );
+    console.log(removeUser);
+    if (removeUser) {
+      console.log("=========>>>userID", userId, jobObjectId);
+      const deleteAppliedJobs = await ApplyJobs.deleteMany({
+        userId: userId,
+        jobId: jobObjectId,
+      });
+      console.log("============>>>DeleteAppliedJobs", deleteAppliedJobs);
+      handleSuccess(
+        res,
+        { removeUser, deleteAppliedJobs },
+        "You just unapplied this jobs",
+        statusCode?.OK
+      );
+    } else {
+      handleFail(res, "Failed to remove", statusCode?.BAD_REQUEST);
+    }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
-export const getAllAppliedJobProfiles = async(req,res)=>{
-  try { 
-          const getAllAppliedJobProfilesData = await JobProfile.find({ applyUsers: { $exists: true, $not: {$size: 0} } }).sort({_id:-1})
-          if(getAllAppliedJobProfilesData)
-            {
-              handleSuccess(res,getAllAppliedJobProfilesData,"All Applied Job fetch Successfully",statusCode?.OK)
-            }
-          else
-          {
-            handleError(res,"All Applied job fetch fail",statusCode?.OK)
-          }
+};
+export const getAllAppliedJobProfiles = async (req, res) => {
+  try {
+    const getAllAppliedJobProfilesData = await JobProfile.find({
+      applyUsers: { $exists: true, $not: { $size: 0 } },
+    }).sort({ _id: -1 });
+    if (getAllAppliedJobProfilesData) {
+      handleSuccess(
+        res,
+        getAllAppliedJobProfilesData,
+        "All Applied Job fetch Successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "All Applied job fetch fail", statusCode?.OK);
+    }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
