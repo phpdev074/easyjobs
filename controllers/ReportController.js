@@ -50,36 +50,46 @@ export const getReportJob = async (req, res) => {
     const skip = (page - 1) * limit;
     const getReportJobData = await ReportedJob.find()
       .populate("userId")
-      .populate("reportedJob")
+      .populate({
+        path: "reportedJob",
+        populate: {
+          path: "userId",
+        },
+      })
       .skip(skip)
       .limit(limit)
       .sort({ _id: -1 })
       .lean();
     if (getReportJobData) {
-      handleSuccess(res,getReportJobData,"All report job fetch successfully",statusCode?.OK)
-    }
-    else
-    {
-      handleError(res,"Report Job fetch failed",statusCode?.OK)
+      handleSuccess(
+        res,
+        getReportJobData,
+        "All report job fetch successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleError(res, "Report Job fetch failed", statusCode?.OK);
     }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-export const deleteReportJobs = async(req,res)=>{
+export const deleteReportJobs = async (req, res) => {
   try {
-        const jobId = new mongoose.Types.ObjectId(req.query.id)
-        const deleteJobProfiles = await JobProfile.findOneAndDelete({_id:jobId})
-        await ReportedJob.deleteMany({reportedJob:jobId})
-        if(deleteJobProfiles)
-        {
-          handleSuccess(res,deleteJobProfiles,"Job Deleted Successfully",statusCode?.OK)
-        }
-        else
-        { 
-          handleFail(res,"Job Deleted Fail",statusCode?.OK)
-        }
+    const jobId = new mongoose.Types.ObjectId(req.query.id);
+    const deleteJobProfiles = await JobProfile.findOneAndDelete({ _id: jobId });
+    await ReportedJob.deleteMany({ reportedJob: jobId });
+    if (deleteJobProfiles) {
+      handleSuccess(
+        res,
+        deleteJobProfiles,
+        "Job Deleted Successfully",
+        statusCode?.OK
+      );
+    } else {
+      handleFail(res, "Job Deleted Fail", statusCode?.OK);
+    }
   } catch (error) {
-    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
-}
+};
