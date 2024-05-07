@@ -1270,6 +1270,7 @@ export const getAllAppliedJobProfiles = async (req, res) => {
             const applyJob = await ApplyJobs.findOne({ userId: applyUser._id });
             if (applyJob) {
               applyUser.resume = applyJob.resume;
+              console.log("=========>>>>>>>",applyUser)
             } 
           } catch (error) {
             console.error('Error finding ApplyJob:', error);
