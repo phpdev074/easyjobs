@@ -1253,9 +1253,15 @@ export const deleteAppliedJob = async (req, res) => {
 };
 export const getAllAppliedJobProfiles = async (req, res) => {
   try {
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
+    const skip = (page - 1) * limit;
     const getAllAppliedJobProfilesData = await JobProfile.find({
       applyUsers: { $exists: true, $not: { $size: 0 } },
-    }).populate("applyUsers").sort({ _id: -1 });
+    }).populate("applyUsers").skip(skip)
+    .limit(limit)
+    .sort({ _id: -1 })
+    .lean();;
     if (getAllAppliedJobProfilesData) {
       handleSuccess(
         res,
