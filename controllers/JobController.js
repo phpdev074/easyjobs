@@ -1261,7 +1261,21 @@ export const getAllAppliedJobProfiles = async (req, res) => {
     }).populate("applyUsers").skip(skip)
     .limit(limit)
     .sort({ _id: -1 })
-    .lean();;
+    .lean();
+    getAllAppliedJobProfilesData.forEach(async(jobProfile)=>{
+      for(let i=0;i<jobProfile.applyUsers.length;i++)
+        {
+          let applyUser = jobProfile.applyUsers[i];
+          try {
+            const applyJob = await ApplyJobs.findOne({ userId: applyUser._id });
+            if (applyJob) {
+              applyUser.resume = applyJob.resume;
+            } 
+          } catch (error) {
+            console.error('Error finding ApplyJob:', error);
+          }
+        }
+    })
     if (getAllAppliedJobProfilesData) {
       handleSuccess(
         res,
