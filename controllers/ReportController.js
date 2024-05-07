@@ -40,6 +40,46 @@ export const createReport = async (req, res) => {
       }
     }
   } catch (error) {
-    handleFail(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+    handleFail(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+export const getReportJob = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
+    const skip = (page - 1) * limit;
+    const getReportJobData = await ReportedJob.find()
+      .populate("userId")
+      .populate("reportedJob")
+      .skip(skip)
+      .limit(limit)
+      .sort({ _id: -1 })
+      .lean();
+    if (getReportJobData) {
+      handleSuccess(res,getReportJobData,"All report job fetch successfully",statusCode?.OK)
+    }
+    else
+    {
+      handleError(res,"Report Job fetch failed",statusCode?.OK)
+    }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+};
+export const deleteReportJobs = async(req,res)=>{
+  try {
+        const jobId = new mongoose.Types.ObjectId(req.query.id)
+        const deleteJobProfiles = await JobProfile.findOneAndDelete({_id:jobId})
+        await ReportedJob.deleteMany({reportedJob:jobId})
+        if(deleteJobProfiles)
+        {
+          handleSuccess(res,deleteJobProfiles,"Job Deleted Successfully",statusCode?.OK)
+        }
+        else
+        { 
+          handleFail(res,"Job Deleted Fail",statusCode?.OK)
+        }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}

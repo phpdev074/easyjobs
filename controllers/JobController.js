@@ -1251,52 +1251,11 @@ export const deleteAppliedJob = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-// export const getAllAppliedJobProfiles = async (req, res) => {
-//   try {
-//     const page = parseInt(req.query.page);
-//     const limit = parseInt(req.query.limit);
-//     const skip = (page - 1) * limit;
-//     let getAllAppliedJobProfilesData = await JobProfile.find({
-//       applyUsers: { $exists: true, $not: { $size: 0 } },
-//     }).populate("applyUsers").skip(skip)
-//     .limit(limit)
-//     .sort({ _id: -1 })
-//     .lean();
-//     getAllAppliedJobProfilesData.forEach(async(jobProfile)=>{
-//       for(let i=0;i<jobProfile.applyUsers.length;i++)
-//         {
-//           let applyUser = jobProfile.applyUsers[i];
-//           try {
-//             const applyJob = await ApplyJobs.findOne({ userId: applyUser._id });
-//             if (applyJob) {
-//               applyUser.resume = applyJob.resume;
-//               console.log("=========>>>>>>>",applyUser)
-//             } 
-//           } catch (error) {
-//             console.error('Error finding ApplyJob:', error);
-//           }
-//         }
-//     })
-//     if (getAllAppliedJobProfilesData) {
-//       handleSuccess(
-//         res,
-//         getAllAppliedJobProfilesData,
-//         "All Applied Job fetch Successfully",
-//         statusCode?.OK
-//       );
-//     } else {
-//       handleError(res, "All Applied job fetch fail", statusCode?.OK);
-//     }
-//   } catch (error) {
-//     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
-//   }
-// };
 export const getAllAppliedJobProfiles = async (req, res) => {
   try {
     const page = parseInt(req.query.page);
     const limit = parseInt(req.query.limit);
     const skip = (page - 1) * limit;
-
     let getAllAppliedJobProfilesData = await JobProfile.find({
       applyUsers: { $exists: true, $not: { $size: 0 } },
     })
@@ -1305,7 +1264,6 @@ export const getAllAppliedJobProfiles = async (req, res) => {
       .limit(limit)
       .sort({ _id: -1 })
       .lean();
-
     for (let jobProfile of getAllAppliedJobProfilesData) {
       for (let i = 0; i < jobProfile.applyUsers.length; i++) {
         let applyUser = jobProfile.applyUsers[i];
@@ -1313,14 +1271,12 @@ export const getAllAppliedJobProfiles = async (req, res) => {
           const applyJob = await ApplyJobs.findOne({ userId: applyUser._id });
           if (applyJob) {
             applyUser.resume = applyJob.resume;
-            console.log("=========>>>>>>>", applyUser);
           }
         } catch (error) {
           console.error('Error finding ApplyJob:', error);
         }
       }
     }
-
     if (getAllAppliedJobProfilesData) {
       handleSuccess(
         res,
