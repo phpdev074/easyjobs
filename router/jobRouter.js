@@ -35,7 +35,8 @@ import {
   deleteAppliedJob,
   updateStatusOfJobProfiles,
   getCompleteJobListProfile,
-  reUpdateStatusOfJobProfiles
+  reUpdateStatusOfJobProfiles,
+  getAllAppliedJobProfiles
 } from "../controllers/JobController.js";
 const jobRouter = Router();
 const storage = multer.diskStorage({
@@ -95,5 +96,6 @@ jobRouter.put("/edit-Categories",editJobCategories)
 jobRouter.delete("/delete-subCategories",deleteJobSubCategory)
 jobRouter.delete("/delete-Categories",delteJobCategories)
 jobRouter.delete("/delete-applied-jobs",verifyAuthToken,deleteAppliedJob)
+jobRouter.get("/get-all-applied-jobs",getAllAppliedJobProfiles)
 export default jobRouter;
 

@@ -1204,3 +1204,18 @@ export const deleteAppliedJob = async(req,res) =>{
     handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
   }
 }
+export const getAllAppliedJobProfiles = async(req,res)=>{
+  try { 
+          const getAllAppliedJobProfilesData = await JobProfile.find({ applyUsers: { $exists: true, $not: {$size: 0} } }).sort({_id:-1})
+          if(getAllAppliedJobProfilesData)
+            {
+              handleSuccess(res,getAllAppliedJobProfilesData,"All Applied Job fetch Successfully",statusCode?.OK)
+            }
+          else
+          {
+            handleError(res,"All Applied job fetch fail",statusCode?.OK)
+          }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
