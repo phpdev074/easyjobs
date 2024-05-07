@@ -1255,7 +1255,7 @@ export const getAllAppliedJobProfiles = async (req, res) => {
   try {
     const getAllAppliedJobProfilesData = await JobProfile.find({
       applyUsers: { $exists: true, $not: { $size: 0 } },
-    }).sort({ _id: -1 });
+    }).populate("applyUsers").sort({ _id: -1 });
     if (getAllAppliedJobProfilesData) {
       handleSuccess(
         res,
