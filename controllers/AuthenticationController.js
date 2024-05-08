@@ -201,8 +201,8 @@ export const getUserProfile = async (req, res) => {
     const getLoginUserProfile = await User.findOne({
       _id: userObjectId,
     }).select("-otp");
-    const userjobProfile = await jobSchema.findOne({ userId: userObjectId });
-    console.log(userjobProfile);
+    let userjobProfile={}
+    userjobProfile = await jobSchema.findOne({ userId: userObjectId });
     if (getLoginUserProfile) {
       if (userjobProfile) {
         handleSuccess(
