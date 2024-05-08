@@ -93,6 +93,34 @@ const userSchema = new Schema({
   companyInformation: {
     type: String,
   },
+  jobType: {
+    type: String,
+  },
+  subCategory:{
+    type:String
+  },
+  availability: {
+    type: String,
+  },
+  education:{
+    type:String,
+    required:true
+  },
+  experience: {
+    type: String,
+  },
+  skills: {
+    type: [String],
+  },
+  currentSalary: {
+    type: String,
+  },
+  information: {
+    type: String
+  },
+  expectedSalary: {
+    type: String,
+  },
   createdAt: {
     type: Date,
     default: Date.now,
@@ -101,6 +129,7 @@ const userSchema = new Schema({
     type: Date,
     default: Date.now,
   },
+
 });
 userSchema.pre("save", function (next) {
   this.updatedAt = Date.now();

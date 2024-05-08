@@ -55,7 +55,7 @@ export const createJobProFile = async (req, res) => {
         );
       }
     }
-    const createJob = await jobSchema.create({
+    const createJob = await User.findOneAndUpdate({_id:userId},{
       jobType,
       subCategory,
       experience,

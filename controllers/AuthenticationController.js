@@ -98,7 +98,6 @@ export const verifyOtp = async (req, res) => {
             userId: userObjectId,
           });
           if (findUserJobProfile) {
-            await jobSchema.create({userId:findUserJobProfile?._id})
             handleSuccess(
               res,
               { findUserId, findUserJobProfile, token },
@@ -264,11 +263,10 @@ export const editJobProviderAndSeeker = async (req, res) => {
       return handleError(res, "Invalid user type", statusCode.BAD_REQUEST);
     }
     let userData = await User.findOne({ _id: userObjectId });
-    let userJobDescription = await jobSchema.findOne({ userId: userObjectId });
     if (!userData) {
       return handleError(res, "User not found", statusCode.NOT_FOUND);
     }
-    let updateUserJobDescription = {};
+
     const updateData = {};
 
     if (userType === "jobSeeker") {
@@ -300,20 +298,16 @@ export const editJobProviderAndSeeker = async (req, res) => {
       updateData.image = image;
       updateData.mobileNumber = mobileNumber;
       updateData.alterNateNumber = alterNateNumber;
-      updateUserJobDescription.jobType = jobType;
-      updateUserJobDescription.subCategory = subCategory;
-      updateUserJobDescription.education = education;
-      updateUserJobDescription.experience = experience;
-      updateUserJobDescription.skills = skills;
-      updateUserJobDescription.currentSalary = currentSalary;
-      updateUserJobDescription.information = information;
-      updateUserJobDescription.expectedSalary = expectedSalary;
-      updateUserJobDescription.availability = availability;
-      const userupdatedJobDescription = await jobSchema.findOneAndUpdate(
-        { userId: userObjectId },
-        updateUserJobDescription,
-        { new: true }
-      );
+      updateData.jobType = jobType;
+      updateData.subCategory = subCategory;
+      updateData.education = education;
+      updateData.experience = experience;
+      updateData.skills = skills;
+      updateData.currentSalary = currentSalary;
+      updateData.information = information;
+      updateData.expectedSalary = expectedSalary;
+      updateData.availability = availability;
+    
       const updateUserData = await User.findOneAndUpdate(
         { _id: userObjectId },
         updateData,
