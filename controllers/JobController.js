@@ -66,7 +66,7 @@ export const createJobProFile = async (req, res) => {
       availability,
       expectedSalary,
       userId: userOId,
-    });
+    },{new:true});
     if (createJob) {
       const messages = jobConstant?.JOB_PROFILE_CREATED;
       return handleSuccess(res, createJob, messages, statusCode?.OK);
