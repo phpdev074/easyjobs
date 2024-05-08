@@ -98,6 +98,7 @@ export const verifyOtp = async (req, res) => {
             userId: userObjectId,
           });
           if (findUserJobProfile) {
+            await jobSchema.create({userId:findUserJobProfile?._id})
             handleSuccess(
               res,
               { findUserId, findUserJobProfile, token },
