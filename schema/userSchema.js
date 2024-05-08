@@ -104,7 +104,6 @@ const userSchema = new Schema({
   },
   education:{
     type:String,
-    required:true
   },
   experience: {
     type: String,
