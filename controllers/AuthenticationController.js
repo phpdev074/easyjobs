@@ -315,7 +315,7 @@ export const editJobProviderAndSeeker = async (req, res) => {
       );
       handleSuccess(
         res,
-        { updateUserData, userupdatedJobDescription },
+        updateUserData ,
         "Update User details Successfully",
         statusCode?.OK
       );
