@@ -65,8 +65,11 @@ export const editBanner = async(req,res)=>{
 }
 export const deleteBanner = async(req,res)=>{
     try {
+            console.log("==========>>>here")
             const BannerId = new mongoose.Types.ObjectId(req.query.id);
+            console.log("========>>>>>>>>BannerId",BannerId)
             const deleteBannerdata = await Banner.findOneAndDelete({_id:BannerId})
+            console.log(deleteBanner)
             if(deleteBannerdata) 
                 {
                     handleSuccess(res,deleteBannerdata,"Banner Deleted SuccessFully",statusCode?.OK)

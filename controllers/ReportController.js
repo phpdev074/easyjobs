@@ -77,7 +77,9 @@ export const getReportJob = async (req, res) => {
 export const deleteReportJobs = async (req, res) => {
   try {
     const jobId = new mongoose.Types.ObjectId(req.query.id);
+    console.log(jobId)
     const deleteJobProfiles = await JobProfile.findOneAndDelete({ _id: jobId });
+    console.log("====>>>deleteJobProfiles",deleteJobProfiles)
     await ReportedJob.deleteMany({ reportedJob: jobId });
     if (deleteJobProfiles) {
       handleSuccess(
