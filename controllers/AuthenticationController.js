@@ -214,7 +214,7 @@ export const getUserProfile = async (req, res) => {
       } else {
         handleSuccess(
           res,
-          getLoginUserProfile,
+          getLoginUserProfile,userjobProfile,
           "User Profile Fetched SuccessFully",
           statusCode?.OK
         );
