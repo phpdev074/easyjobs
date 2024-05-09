@@ -419,6 +419,7 @@ export const editJobProfileFromAdmin = async (req, res) => {
       const {
         jobName,
         jobType,
+        subCategory,
         education,
         address,
         startingSalary,
