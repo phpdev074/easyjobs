@@ -261,8 +261,9 @@ export const deleteMessages = async (req, res) => {
       reciverObjectId,
       findMessages
     );
+    const threadId = userObjectId+reciverObjectId
     const deleteMessages = await messageSchema.updateMany(
-      { senderId: userObjectId, recipientId: reciverObjectId },
+      { threadId },
       { isDeleted: true },
       { new: true }
     );
