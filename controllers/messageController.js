@@ -262,6 +262,10 @@ export const deleteMessages = async (req, res) => {
       findMessages
     );
     const threadId = userObjectId+reciverObjectId
+    const findMessage = await messageSchema.findOne({threadId})
+    console.log(findMessage)
+    const ssssss = await messageSchema.findOneAndUpdate({threadId},{isDeleted:true})
+    console.log("====>>>>>",ssssss)
     const deleteMessages = await messageSchema.updateMany(
       { threadId },
       { isDeleted: true },
