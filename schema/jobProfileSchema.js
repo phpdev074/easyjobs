@@ -12,6 +12,9 @@ const jobProfileSchema = new Schema({
     type: String,
     required: true
   },
+  subCategory:{
+    type:String
+  },
   likedUsers:{
     type: [mongoose.Schema.Types.ObjectId],
     ref:'User'

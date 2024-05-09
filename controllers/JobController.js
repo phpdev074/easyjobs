@@ -151,6 +151,7 @@ export const createJobProfileFromAdmin = async (req, res) => {
     const {
       jobName,
       jobType,
+      subCategory,
       education,
       address,
       startingSalary,
@@ -176,6 +177,7 @@ export const createJobProfileFromAdmin = async (req, res) => {
       userId: userOId,
       jobName,
       jobType,
+      subCategory,
       availablity,
       education,
       address,
@@ -240,6 +242,7 @@ export const getJobListProfile = async (req, res) => {
         userId: profile.userId,
         jobName: profile.jobName,
         jobType: profile.jobType,
+        subCategory:profile.subCategory,
         education: profile.education,
         address: profile.address,
         startingSalary: profile.startingSalary,
@@ -435,6 +438,7 @@ export const editJobProfileFromAdmin = async (req, res) => {
       const jobProfileToUpdate = {};
       if (jobName) jobProfileToUpdate.jobName = jobName;
       if (jobType) jobProfileToUpdate.jobType = jobType;
+      if (subCategory) jobProfileToUpdate.subCategory = subCategory;
       if (education) jobProfileToUpdate.education = education;
       if (address) jobProfileToUpdate.address = address;
       if (startingSalary) jobProfileToUpdate.startingSalary = startingSalary;
@@ -1186,6 +1190,7 @@ export const getAllJobsOfLoginUser = async (req, res) => {
         userId: profile.userId,
         jobName: profile.jobName,
         jobType: profile.jobType,
+        subCategory: profile.subCategory,
         education: profile.education,
         address: profile.address,
         startingSalary: profile.startingSalary,
