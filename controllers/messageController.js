@@ -228,8 +228,9 @@ export const getListOfMessage = async (req, res) => {
   try {
     const threadId = req.query.id
     const findMessages = await messageSchema
-      .find({ threadId },{isDeleted:false})
-      .sort({ id: -1 });
+  .find({ threadId, isDeleted: { $ne: true, $ne: null } })
+  .sort({ id: -1 });
+
       console.log("==>>>fndMessages",findMessages)
     if (findMessages) {
       handleSuccess(
