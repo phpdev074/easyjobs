@@ -55,18 +55,22 @@ export const createJobProFile = async (req, res) => {
         );
       }
     }
-    const createJob = await User.findOneAndUpdate({_id:userId},{
-      jobType,
-      subCategory,
-      experience,
-      education,
-      skills: skillsArray,
-      currentSalary,
-      information,
-      availability,
-      expectedSalary,
-      userId: userOId,
-    },{new:true});
+    const createJob = await User.findOneAndUpdate(
+      { _id: userId },
+      {
+        jobType,
+        subCategory,
+        experience,
+        education,
+        skills: skillsArray,
+        currentSalary,
+        information,
+        availability,
+        expectedSalary,
+        userId: userOId,
+      },
+      { new: true }
+    );
     if (createJob) {
       const messages = jobConstant?.JOB_PROFILE_CREATED;
       return handleSuccess(res, createJob, messages, statusCode?.OK);
@@ -242,7 +246,7 @@ export const getJobListProfile = async (req, res) => {
         userId: profile.userId,
         jobName: profile.jobName,
         jobType: profile.jobType,
-        subCategory:profile.subCategory,
+        subCategory: profile.subCategory,
         education: profile.education,
         address: profile.address,
         startingSalary: profile.startingSalary,
@@ -814,8 +818,12 @@ export const blockUser = async (req, res) => {
 };
 export const createJobCategory = async (req, res) => {
   try {
-    const { name,icons,isPopularType } = req.body;
-    const createCategory = await JobCategory.create({ name,icons,isPopularType });
+    const { name, icons, isPopularType } = req.body;
+    const createCategory = await JobCategory.create({
+      name,
+      icons,
+      isPopularType,
+    });
     if (createCategory) {
       handleSuccess(
         res,
@@ -960,10 +968,10 @@ export const editJobCategories = async (req, res) => {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
     if (existJobCategory) {
-      const { name,icons } = req.body;
+      const { name, icons } = req.body;
       const updateCategory = await JobCategory.findOneAndUpdate(
         { _id: jobCategoryId },
-        { name ,icons},
+        { name, icons },
         { new: true }
       );
       if (updateCategory) {
@@ -1226,6 +1234,26 @@ export const getAllJobsOfLoginUser = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+export const getPopularJobs = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page);
+    const limit = parseInt(req.query.limit);
+    const skip = (page - 1) * limit;
+    const getAllPopularJobs = await JobCategory.find({ isPopularType: true }).sort({ _id: -1 })
+    .skip(skip)
+    .limit(limit);
+    if(getAllPopularJobs)
+      {
+        handleSuccess(res,getAllPopularJobs,"All Popular data fetched successfully",statusCode?.OK)
+      }
+      else
+      {
+        handleError(res,"Popular data fetched failed",statusCode?.OK)
+      }
+  } catch (error) {
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+};
 export const deleteAppliedJob = async (req, res) => {
   try {
     console.log("Inside the delete App;lied Jobs");
@@ -1279,7 +1307,7 @@ export const getAllAppliedJobProfiles = async (req, res) => {
             applyUser.resume = applyJob.resume;
           }
         } catch (error) {
-          console.error('Error finding ApplyJob:', error);
+          console.error("Error finding ApplyJob:", error);
         }
       }
     }
