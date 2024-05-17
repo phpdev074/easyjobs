@@ -228,8 +228,10 @@ export const getListOfMessage = async (req, res) => {
   try {
     const threadId = req.query.id
     const findMessages = await messageSchema
-      .find({ threadId })
-      .sort({ id: -1 });
+  .find({ threadId, $or: [{ isDeleted: { $ne: true } }, { isDeleted: { $exists: false } }] })
+  .sort({ id: -1 });
+
+      console.log("==>>>fndMessages",findMessages)
     if (findMessages) {
       handleSuccess(
         res,
@@ -260,8 +262,13 @@ export const deleteMessages = async (req, res) => {
       reciverObjectId,
       findMessages
     );
+    const threadId = userObjectId+reciverObjectId
+    const findMessage = await messageSchema.findOne({threadId})
+    console.log(findMessage)
+    const ssssss = await messageSchema.findOneAndUpdate({threadId},{isDeleted:true})
+    console.log("====>>>>>",ssssss)
     const deleteMessages = await messageSchema.updateMany(
-      { senderId: userObjectId, recipientId: reciverObjectId },
+      { threadId },
       { isDeleted: true },
       { new: true }
     );
