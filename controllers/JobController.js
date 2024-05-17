@@ -960,10 +960,10 @@ export const editJobCategories = async (req, res) => {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
     if (existJobCategory) {
-      const { name } = req.body;
+      const { name,icons } = req.body;
       const updateCategory = await JobCategory.findOneAndUpdate(
         { _id: jobCategoryId },
-        { name },
+        { name ,icons},
         { new: true }
       );
       if (updateCategory) {
