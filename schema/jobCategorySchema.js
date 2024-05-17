@@ -7,6 +7,12 @@ const jobCategorySchema = new Schema({
     type: String,
     required: true,
   },
+  icons:{
+    type:String
+  },
+  isPopularType:{
+    type:Boolean
+  },
   timestamp: {
     type: Date,
     default: Date.now

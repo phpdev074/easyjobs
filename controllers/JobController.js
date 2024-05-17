@@ -814,8 +814,8 @@ export const blockUser = async (req, res) => {
 };
 export const createJobCategory = async (req, res) => {
   try {
-    const { name } = req.body;
-    const createCategory = await JobCategory.create({ name });
+    const { name,icons,isPopularType } = req.body;
+    const createCategory = await JobCategory.create({ name,icons,isPopularType });
     if (createCategory) {
       handleSuccess(
         res,
