@@ -819,6 +819,7 @@ export const blockUser = async (req, res) => {
 export const createJobCategory = async (req, res) => {
   try {
     const { name, icons, isPopularType } = req.body;
+    console.log("========>>>>>>>>>",req.body)
     const createCategory = await JobCategory.create({
       name,
       icons,
