@@ -1101,9 +1101,10 @@ export const getAppliedJobs = async (req, res) => {
           select: "-likeJobs",
         },
       });
+      const filterData = getAllAppliedJobs.filter(job => job.jobId !== null)
     handleSuccess(
       res,
-      getAllAppliedJobs,
+      filterData,
       "All jobs Feched success fully",
       statusCode?.OK
     );
