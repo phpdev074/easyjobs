@@ -1166,7 +1166,7 @@ export const listOfLikedJobs = async (req, res) => {
   try {
     const userId = new mongoose.Types.ObjectId(req.user);
     const getAllLikedJobs = await favouratesJobSchema
-      .find({ userId })
+      .find({ userId, jobId: { $ne: null } })
       .populate({
         path: "jobId",
         select: "-applyUsers",
