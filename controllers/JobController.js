@@ -419,7 +419,6 @@ export const editJobProfileFromAdmin = async (req, res) => {
       handleError(res, "Job Profile id is Mandatory", statusCode?.BAD_REQUEST);
     } else {
       const jobObjectId = new mongoose.Types.ObjectId(jobId);
-      console.log(jobObjectId);
       const {
         jobName,
         jobType,
@@ -968,13 +967,27 @@ export const editJobCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
+
     if (existJobCategory) {
-      const { name, icons ,isPopularType } = req.body;
+      const { name, icons, isPopularType } = req.body;
+      const modifiedObjects = {};
+
+      if (name) {
+        modifiedObjects.name = name;
+      }
+      if (icons) {
+        modifiedObjects.icons = icons;
+      }
+      if (typeof isPopularType !== 'undefined') {
+        modifiedObjects.isPopularType = isPopularType;
+      }
+
       const updateCategory = await JobCategory.findOneAndUpdate(
         { _id: jobCategoryId },
-        { name, icons ,isPopularType},
+        { $set: modifiedObjects },
         { new: true }
       );
+
       if (updateCategory) {
         handleSuccess(
           res,
@@ -985,12 +998,24 @@ export const editJobCategories = async (req, res) => {
       } else {
         handleFail(
           res,
-          "Category data updation failed",
+          "Category data update failed",
           statusCode?.BAD_REQUEST
         );
       }
+    } else {
+      handleFail(
+        res,
+        "Category not found",
+        statusCode?.NOT_FOUND
+      );
     }
-  } catch (error) {}
+  } catch (error) {
+    handleFail(
+      res,
+      error.message,
+      statusCode?.INTERNAL_SERVER_ERROR
+    );
+  }
 };
 export const editJobSubCategories = async (req, res) => {
   try {
