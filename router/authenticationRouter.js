@@ -48,4 +48,5 @@ userRouter.get("/get-all-seeker", getAllSeekerUser);
 userRouter.get("/get-all-provider", getAllProviderUser);
 userRouter.get("/get-all-blocked-users", getAllBlokedSeekerUser);
 userRouter.get("/get-user-data-quarter-wise", getQuarterWiseUserData);
+userRouter.get("/get-all-user-data",getallUserData)
 export default userRouter;
