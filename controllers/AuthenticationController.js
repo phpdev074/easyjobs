@@ -510,11 +510,12 @@ export const getAllBlokedSeekerUser = async (req, res) => {
   }
 };
 const currentYear = new Date().getFullYear();
+
 const pipeline = [
   {
     $match: {
       createdAt: { $gte: new Date(currentYear, 0, 1), $lt: new Date(currentYear + 1, 0, 1) },
-      userType: "jobSeeker"
+      userType: "jobSeeker" 
     }
   },
   {
@@ -580,27 +581,12 @@ const pipeline = [
       let: { quarter: "$quarters.quarter", year: "$quarters.year" },
       pipeline: [
         {
-          $project: {
-            year: { $year: "$createdAt" },
-            quarter: {
-              $switch: {
-                branches: [
-                  { case: { $lte: [{ $month: "$createdAt" }, 3] }, then: 1 },
-                  { case: { $lte: [{ $month: "$createdAt" }, 6] }, then: 2 },
-                  { case: { $lte: [{ $month: "$createdAt" }, 9] }, then: 3 }
-                ],
-                default: 4
-              }
-            }
-          }
-        },
-        {
           $match: {
             $expr: {
               $and: [
                 { $eq: ["$year", "$$year"] },
                 { $eq: ["$quarter", "$$quarter"] },
-                { $eq: ["$userType", "jobSeeker"] }
+                { $eq: ["$userType", "jobSeeker"] } 
               ]
             }
           }
