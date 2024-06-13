@@ -511,6 +511,11 @@ export const getAllBlokedSeekerUser = async (req, res) => {
 };
 const pipeline = [
   {
+    $match: {
+      createdAt: { $gte: new Date(currentYear, 0, 1), $lt: new Date(currentYear + 1, 0, 1) }
+    }
+  },
+  {
     $project: {
       year: { $year: "$createdAt" },
       quarter: {
@@ -533,8 +538,102 @@ const pipeline = [
   },
   {
     $sort: { "_id.year": 1, "_id.quarter": 1 }
+  },
+  {
+    $group: {
+      _id: null,
+      quarters: { $push: "$$ROOT" }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      quarters: 1,
+      allQuarters: {
+        $map: {
+          input: [1, 2, 3, 4],
+          as: "quarter",
+          in: {
+            year: currentYear,
+            quarter: "$$quarter",
+            count: 0
+          }
+        }
+      }
+    }
+  },
+  {
+    $project: {
+      quarters: {
+        $concatArrays: ["$quarters", "$allQuarters"]
+      }
+    }
+  },
+  {
+    $unwind: "$quarters"
+  },
+  {
+    $lookup: {
+      from: "users",
+      let: { quarter: "$quarters.quarter", year: "$quarters.year" },
+      pipeline: [
+        {
+          $project: {
+            year: { $year: "$createdAt" },
+            quarter: {
+              $switch: {
+                branches: [
+                  { case: { $lte: [{ $month: "$createdAt" }, 3] }, then: 1 },
+                  { case: { $lte: [{ $month: "$createdAt" }, 6] }, then: 2 },
+                  { case: { $lte: [{ $month: "$createdAt" }, 9] }, then: 3 }
+                ],
+                default: 4
+              }
+            }
+          }
+        },
+        {
+          $match: {
+            $expr: {
+              $and: [
+                { $eq: ["$year", "$$year"] },
+                { $eq: ["$quarter", "$$quarter"] }
+              ]
+            }
+          }
+        },
+        {
+          $group: {
+            _id: null,
+            count: { $sum: 1 }
+          }
+        }
+      ],
+      as: "actualData"
+    }
+  },
+  {
+    $addFields: {
+      "quarters.count": {
+        $cond: {
+          if: { $gt: [{ $size: "$actualData" }, 0] },
+          then: { $arrayElemAt: ["$actualData.count", 0] },
+          else: 0
+        }
+      }
+    }
+  },
+  {
+    $group: {
+      _id: { year: "$quarters.year", quarter: "$quarters.quarter" },
+      count: { $sum: "$quarters.count" }
+    }
+  },
+  {
+    $sort: { "_id.quarter": 1 }
   }
 ];
+
 export const getQuarterWiseUserData = async (req,res)=>{
   try {
         const getData = await User.aggregate(pipeline)
