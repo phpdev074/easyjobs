@@ -366,8 +366,7 @@ export const getAllSeekerUser = async (req, res) => {
       isBlocked: { $ne: true },
     })
       .sort({ _id: -1 })
-      .skip(startIndex)
-      .limit(limit);
+     
     const getJobDetails = await jobSchema.find().sort({ _id: -1 });
     let outputArray = getSeekers.map((seeker) => {
       let matchingItem = getJobDetails.find((details) => {
