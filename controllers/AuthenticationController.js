@@ -509,3 +509,45 @@ export const getAllBlokedSeekerUser = async (req, res) => {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
+const pipeline = [
+  {
+    $project: {
+      year: { $year: "$createdAt" },
+      quarter: {
+        $switch: {
+          branches: [
+            { case: { $lte: [{ $month: "$createdAt" }, 3] }, then: 1 },
+            { case: { $lte: [{ $month: "$createdAt" }, 6] }, then: 2 },
+            { case: { $lte: [{ $month: "$createdAt" }, 9] }, then: 3 }
+          ],
+          default: 4
+        }
+      }
+    }
+  },
+  {
+    $group: {
+      _id: { year: "$year", quarter: "$quarter" },
+      count: { $sum: 1 }
+    }
+  },
+  {
+    $sort: { "_id.year": 1, "_id.quarter": 1 }
+  }
+];
+export const getQuarterWiseUserData = async (req,res)=>{
+  try {
+        const getData = await User.aggregate(pipeline)
+        if(getData)
+          {
+            handleSuccess(res,getData,"Users Data Fetched successfully quartehr wise",statusCode?.OK)
+          }
+        else
+        {
+          handleError(res,"Users Data failed to fetch",statusCode?.OK)
+        }
+  } catch (error) {
+      console.log(error.message)
+      handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}

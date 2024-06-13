@@ -11,7 +11,6 @@ import { s3Client } from "../helpers/AwsConfig.js";
 import { jobConstant } from "../constants/jobConstant.js";
 import JobProfile from "../schema/jobProfileSchema.js";
 import statusCode from "../constants/statusCode.js";
-import jobSchema from "../schema/jobSchema.js";
 import User from "../schema/userSchema.js";
 import JobCategory from "../schema/jobCategorySchema.js";
 import JobSubCategory from "../schema/jobSubCategorySchema.js";

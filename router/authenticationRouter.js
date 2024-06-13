@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import multer from 'multer';
 import path from 'path';
-import { loginUser, verifyOtp, signUp ,uploadImage,getUserProfile,getAllBlokedSeekerUser,getjobProviderprofile,editJobProviderAndSeeker,getAllSeekerUser,getAllProviderUser} from "../controllers/AuthenticationController.js";
+import { loginUser, verifyOtp, signUp ,uploadImage,getUserProfile,getAllBlokedSeekerUser,getjobProviderprofile,editJobProviderAndSeeker,getQuarterWiseUserData,getAllSeekerUser,getAllProviderUser} from "../controllers/AuthenticationController.js";
 import verifyAuthToken from '../middileware/JwtVerify.js';
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -26,4 +26,5 @@ userRouter.put("/update-user-profile",verifyAuthToken,editJobProviderAndSeeker)
 userRouter.get("/get-all-seeker",getAllSeekerUser)
 userRouter.get("/get-all-provider",getAllProviderUser)
 userRouter.get("/get-all-blocked-users",getAllBlokedSeekerUser)
+userRouter.get("/get-user-data-quarter-wise",getQuarterWiseUserData)
 export default userRouter;
