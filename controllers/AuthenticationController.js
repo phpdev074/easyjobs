@@ -513,7 +513,8 @@ const currentYear = new Date().getFullYear();
 const pipeline = [
   {
     $match: {
-      createdAt: { $gte: new Date(currentYear, 0, 1), $lt: new Date(currentYear + 1, 0, 1) }
+      createdAt: { $gte: new Date(currentYear, 0, 1), $lt: new Date(currentYear + 1, 0, 1) },
+      userType: "jobSeeker"
     }
   },
   {
