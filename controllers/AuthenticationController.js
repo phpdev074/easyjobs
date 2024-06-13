@@ -509,7 +509,6 @@ export const getAllBlokedSeekerUser = async (req, res) => {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
-
 const currentYear = new Date().getFullYear();
 const pipeline = [
   {
@@ -612,6 +611,15 @@ export const getQuarterWiseUserData = async (req,res)=>{
 export const getallUserData = async (req,res)=>{
   try {
         const getData = await User.find()
+        handleSuccess(res,getData,"Fetch all data",statusCode?.OK)
+  } catch (error) {
+    console.log(error.message)
+    handleError(res,error.message,statusCode?.INTERNAL_SERVER_ERROR)
+  }
+}
+export const getAllProvider = async (req,res)=>{
+  try {
+        const getData = await User.find({userType:"jobProvider"})
         handleSuccess(res,getData,"Fetch all data",statusCode?.OK)
   } catch (error) {
     console.log(error.message)

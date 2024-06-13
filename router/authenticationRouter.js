@@ -13,7 +13,8 @@ import {
   getQuarterWiseUserData,
   getAllSeekerUser,
   getAllProviderUser,
-  getallUserData
+  getallUserData,
+  getAllProvider
 } from "../controllers/AuthenticationController.js";
 import verifyAuthToken from "../middileware/JwtVerify.js";
 const storage = multer.diskStorage({
@@ -49,4 +50,5 @@ userRouter.get("/get-all-provider", getAllProviderUser);
 userRouter.get("/get-all-blocked-users", getAllBlokedSeekerUser);
 userRouter.get("/get-user-data-quarter-wise", getQuarterWiseUserData);
 userRouter.get("/get-all-user-data",getallUserData)
+userRouter.get("/get-all-provider",getAllProvider)
 export default userRouter;
