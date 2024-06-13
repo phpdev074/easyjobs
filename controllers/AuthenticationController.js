@@ -599,7 +599,8 @@ const pipeline = [
             $expr: {
               $and: [
                 { $eq: ["$year", "$$year"] },
-                { $eq: ["$quarter", "$$quarter"] }
+                { $eq: ["$quarter", "$$quarter"] },
+                { $eq: ["$userType", "jobSeeker"] }
               ]
             }
           }
