@@ -509,6 +509,7 @@ export const getAllBlokedSeekerUser = async (req, res) => {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
   }
 };
+const currentYear = new Date().getFullYear();
 const pipeline = [
   {
     $match: {
