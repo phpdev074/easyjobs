@@ -515,7 +515,7 @@ const pipeline = [
   {
     $match: {
       createdAt: { $gte: new Date(currentYear, 0, 1), $lt: new Date(currentYear + 1, 0, 1) },
-      userType: "jobSeeker" 
+      userType: "jobSeeker"
     }
   },
   {
@@ -526,7 +526,8 @@ const pipeline = [
           branches: [
             { case: { $lte: [{ $month: "$createdAt" }, 3] }, then: 1 },
             { case: { $lte: [{ $month: "$createdAt" }, 6] }, then: 2 },
-            { case: { $lte: [{ $month: "$createdAt" }, 9] }, then: 3 }
+            { case: { $lte: [{ $month: "$createdAt" }, 9] }, then: 3 },
+            { case: { $lte: [{ $month: "$createdAt" }, 12] }, then: 4 }
           ],
           default: 4
         }
@@ -540,35 +541,47 @@ const pipeline = [
     }
   },
   {
-    $sort: { "_id.year": 1, "_id.quarter": 1 }
-  },
-  {
     $group: {
       _id: null,
-      quarters: { $push: "$$ROOT" }
+      quarters: { $push: { _id: "$_id", count: "$count" } }
     }
   },
   {
     $project: {
       _id: 0,
-      quarters: 1,
-      allQuarters: {
+      quarters: {
         $map: {
           input: [1, 2, 3, 4],
           as: "quarter",
           in: {
             year: currentYear,
             quarter: "$$quarter",
-            count: 0
+            count: {
+              $cond: {
+                if: { $isArray: "$quarters" },
+                then: {
+                  $let: {
+                    vars: {
+                      quarterCount: {
+                        $arrayElemAt: [
+                          {
+                            $filter: {
+                              input: "$quarters",
+                              cond: { $eq: ["$$this._id.quarter", "$$quarter"] }
+                            }
+                          },
+                          0
+                        ]
+                      }
+                    },
+                    in: { $ifNull: ["$$quarterCount.count", 0] }
+                  }
+                },
+                else: 0
+              }
+            }
           }
         }
-      }
-    }
-  },
-  {
-    $project: {
-      quarters: {
-        $concatArrays: ["$quarters", "$allQuarters"]
       }
     }
   },
@@ -576,50 +589,7 @@ const pipeline = [
     $unwind: "$quarters"
   },
   {
-    $lookup: {
-      from: "users",
-      let: { quarter: "$quarters.quarter", year: "$quarters.year" },
-      pipeline: [
-        {
-          $match: {
-            $expr: {
-              $and: [
-                { $eq: ["$year", "$$year"] },
-                { $eq: ["$quarter", "$$quarter"] },
-                { $eq: ["$userType", "jobSeeker"] } 
-              ]
-            }
-          }
-        },
-        {
-          $group: {
-            _id: null,
-            count: { $sum: 1 }
-          }
-        }
-      ],
-      as: "actualData"
-    }
-  },
-  {
-    $addFields: {
-      "quarters.count": {
-        $cond: {
-          if: { $gt: [{ $size: "$actualData" }, 0] },
-          then: { $arrayElemAt: ["$actualData.count", 0] },
-          else: 0
-        }
-      }
-    }
-  },
-  {
-    $group: {
-      _id: { year: "$quarters.year", quarter: "$quarters.quarter" },
-      count: { $sum: "$quarters.count" }
-    }
-  },
-  {
-    $sort: { "_id.quarter": 1 }
+    $sort: { "quarters.quarter": 1 }
   }
 ];
 
