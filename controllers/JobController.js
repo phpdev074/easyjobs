@@ -938,33 +938,53 @@ export const getAllJobSubCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+import mongoose from 'mongoose';
+import JobCategory from '../models/JobCategory';
+import JobSubCategory from '../models/JobSubCategory';
+import JobProfile from '../models/JobProfile';
+import { handleSuccess, handleError } from '../utils/responseHandlers';
+import statusCode from '../utils/statusCode';
+
 export const getJobSubCategoriesByCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
+
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
-    if (existJobCategory) {
-      const fetchSubCategories = await JobSubCategory.find({
-        jobCategoryId,
-      }).sort({ _id: -1 });
-      const getNameOfSubCategories = fetchSubCategories.map((x)=>{return x.name})
-      console.log("getNameOfSubCategories....",getNameOfSubCategories)
-      handleSuccess(
+    if (!existJobCategory) {
+      return handleError(
         res,
-        fetchSubCategories,
-        "All Sub Categories of this job is fetched",
-        statusCode?.OK
-      );
-    } else {
-      handleError(
-        res,
-        "This Category of Job Id is failed",
+        "This Category of Job Id is invalid",
         statusCode?.BAD_REQUEST
       );
     }
+
+    const fetchSubCategories = await JobSubCategory.find({
+      jobCategoryId,
+    }).sort({ _id: -1 });
+
+    const getNameOfSubCategories = fetchSubCategories.map((x) => x.name);
+    console.log("Subcategory Names:", getNameOfSubCategories);
+
+    const findJobProfile = await JobProfile.find({
+      subCategory: { $in: getNameOfSubCategories }
+    });
+    console.log("Matching Job Profiles:", findJobProfile);
+
+    handleSuccess(
+      res,
+      {
+        subCategories: fetchSubCategories,
+        jobProfiles: findJobProfile
+      },
+      "All Sub Categories and their corresponding job profiles are fetched",
+      statusCode?.OK
+    );
   } catch (error) {
+    console.error(`Error fetching subcategories and job profiles: ${error.message}`);
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
+
 export const editJobCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
