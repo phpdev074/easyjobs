@@ -502,7 +502,7 @@ export const getAllBlokedSeekerUser = async (req, res) => {
         statusCode.OK
       );
     } else {
-      handleError(res, "No Blocked User found", statusCode.NOT_FOUND);
+      handleSuccess(res,[],"No Blocked User found", statusCode.OK);
     }
   } catch (error) {
     handleError(res, error.message, statusCode.INTERNAL_SERVER_ERROR);
