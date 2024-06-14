@@ -21,6 +21,7 @@ export const createReport = async (req, res) => {
         handleError(res, "This Job is not exist", statusCode?.BAD_REQUEST);
       } else {
         const { title, reportReason } = req.body;
+        const existJob = await JobProfile.findOneAndUpdate({ _id: jobObjectId },{isReported:true});
         const createReportJob = await ReportedJob.create({
           userId: userObjectId,
           reportedJob: jobObjectId,

@@ -27,6 +27,10 @@ const jobProfileSchema = new Schema({
     type:Boolean,
     default:false
   },  
+  isReported:{
+    type:Boolean,
+    default:false
+  },
   jobType: {
     type: String, 
     required: true
