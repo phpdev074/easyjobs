@@ -941,7 +941,7 @@ export const getAllJobSubCategories = async (req, res) => {
 export const getJobSubCategoriesByCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
-
+    const userId = new mongoose.Types.ObjectId(req.user);
     const existJobCategory = await JobCategory.findOne({ _id: jobCategoryId });
     if (!existJobCategory) {
       return handleError(
