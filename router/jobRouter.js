@@ -74,7 +74,7 @@ jobRouter.post("/upload-pdf", uploadPDF);
 jobRouter.get(
   "/get-user-apply-jobs",
   verifyAuthToken,
-  getUsersDataApplyForJobs
+
 );
 jobRouter.put("/update-job-profile-status",updateStatusOfJobProfiles)
 jobRouter.put("/re-update-job-profile-status",reUpdateStatusOfJobProfiles)

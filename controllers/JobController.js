@@ -946,6 +946,8 @@ export const getJobSubCategoriesByCategories = async (req, res) => {
       const fetchSubCategories = await JobSubCategory.find({
         jobCategoryId,
       }).sort({ _id: -1 });
+      const getNameOfSubCategories = fetchSubCategories.map((x)=>{return x.name})
+      console.log("getNameOfSubCategories....",getNameOfSubCategories)
       handleSuccess(
         res,
         fetchSubCategories,
