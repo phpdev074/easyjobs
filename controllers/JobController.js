@@ -938,13 +938,6 @@ export const getAllJobSubCategories = async (req, res) => {
     handleError(res, error.message, statusCode?.INTERNAL_SERVER_ERROR);
   }
 };
-import mongoose from 'mongoose';
-import JobCategory from '../models/JobCategory';
-import JobSubCategory from '../models/JobSubCategory';
-import JobProfile from '../models/JobProfile';
-import { handleSuccess, handleError } from '../utils/responseHandlers';
-import statusCode from '../utils/statusCode';
-
 export const getJobSubCategoriesByCategories = async (req, res) => {
   try {
     const jobCategoryId = new mongoose.Types.ObjectId(req.query.id);
