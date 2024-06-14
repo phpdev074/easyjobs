@@ -956,12 +956,10 @@ export const getJobSubCategoriesByCategories = async (req, res) => {
     }).sort({ _id: -1 });
 
     const getNameOfSubCategories = fetchSubCategories.map((x) => x.name);
-    console.log("Subcategory Names:", getNameOfSubCategories);
 
     const findJobProfile = await JobProfile.find({
       subCategory: { $in: getNameOfSubCategories }
-    });
-    console.log("Matching Job Profiles:", findJobProfile);
+    }).populate("userId");
 
     handleSuccess(
       res,
