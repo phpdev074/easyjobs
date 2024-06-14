@@ -519,60 +519,50 @@ const pipeline = [
   {
     $project: {
       year: { $year: "$createdAt" },
-      quarter: {
-        $switch: {
-          branches: [
-            { case: { $lte: [{ $month: "$createdAt" }, 3] }, then: 1 },
-            { case: { $lte: [{ $month: "$createdAt" }, 6] }, then: 2 },
-            { case: { $lte: [{ $month: "$createdAt" }, 9] }, then: 3 },
-            { case: { $lte: [{ $month: "$createdAt" }, 12] }, then: 4 }
-          ],
-          default: 4
-        }
-      }
+      month: { $month: "$createdAt" }
     }
   },
   {
     $group: {
-      _id: { year: "$year", quarter: "$quarter" },
+      _id: { year: "$year", month: "$month" },
       count: { $sum: 1 }
     }
   },
   {
     $group: {
       _id: null,
-      quarters: { $push: { _id: "$_id", count: "$count" } }
+      months: { $push: { _id: "$_id", count: "$count" } }
     }
   },
   {
     $project: {
       _id: 0,
-      quarters: {
+      months: {
         $map: {
-          input: [1, 2, 3, 4],
-          as: "quarter",
+          input: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+          as: "month",
           in: {
             year: currentYear,
-            quarter: "$$quarter",
+            month: "$$month",
             count: {
               $cond: {
-                if: { $isArray: "$quarters" },
+                if: { $isArray: "$months" },
                 then: {
                   $let: {
                     vars: {
-                      quarterCount: {
+                      monthCount: {
                         $arrayElemAt: [
                           {
                             $filter: {
-                              input: "$quarters",
-                              cond: { $eq: ["$$this._id.quarter", "$$quarter"] }
+                              input: "$months",
+                              cond: { $eq: ["$$this._id.month", "$$month"] }
                             }
                           },
                           0
                         ]
                       }
                     },
-                    in: { $ifNull: ["$$quarterCount.count", 0] }
+                    in: { $ifNull: ["$$monthCount.count", 0] }
                   }
                 },
                 else: 0
@@ -584,12 +574,13 @@ const pipeline = [
     }
   },
   {
-    $unwind: "$quarters"
+    $unwind: "$months"
   },
   {
-    $sort: { "quarters.quarter": 1 }
+    $sort: { "months.month": 1 }
   }
 ];
+
 
 export const getQuarterWiseUserData = async (req,res)=>{
   try {
